@@ -45,7 +45,7 @@ public class GuardService extends AccessibilityService {
     private final List<Integer> claudeWindows = new ArrayList<Integer>();
     private boolean asking, closes, looping;
     private long nextAsk, lastClose, cardAt;
-    private boolean sealed, isBrowser, viewerWords;
+    private boolean cardNow, sealed, isBrowser, viewerWords;
     private int closeTries;
     private final Runnable watch = new Runnable() { public void run() { watch(); } };
 
@@ -139,7 +139,8 @@ public class GuardService extends AccessibilityService {
         inBrowser = claude && (!take.isEmpty() || !back.isEmpty());
         show(take, claude);
         viewerWords = !take.isEmpty() || !back.isEmpty() || (sealed && !found.isEmpty());
-        if (!found.isEmpty() && !sealed) cardAt = SystemClock.uptimeMillis();
+        cardNow = !found.isEmpty();
+        if (cardNow) cardAt = SystemClock.uptimeMillis();
         if (closes) found.clear();
         settle(found, taps, bottom);
         if (!claudeWindows.isEmpty()) hurry(windowsNew() ? 0 : 1500);
@@ -296,7 +297,13 @@ public class GuardService extends AccessibilityService {
         if (code != 0 && code != SECURE) { hurry(1500); return; }
         if (!closes) { closes = true; cards.clear(); trim(shields, 0); }
         if ((code == 0 || code == 6) && SystemClock.elapsedRealtime() < Store.diagUntil) Store.looks++;
-        if (code == 0) { closeTries = 0; sealed = isBrowser = false; return; }
+        if (code == 0) {
+            closeTries = 0;
+            // Back in the chat: remember the card at once, in case it is pressed again before the next look.
+            if (cardNow) cardAt = SystemClock.uptimeMillis();
+            if (sealed) queue(0);
+            sealed = isBrowser = false; return;
+        }
         long now = SystemClock.uptimeMillis();
         // Not every protected screen is the browser. It is, if the browser card was on screen just before,
         // or if the window itself shows the browser's own buttons. A form with a password box never is.

@@ -16,7 +16,8 @@ INFO='am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:'
 SVC='il.shomer.app/il.shomer.app.GuardService'
 def on():sh(f'settings put secure enabled_accessibility_services {SVC}');sh('settings put secure accessibility_enabled 1');time.sleep(3)
 def standin(x=''):
-    sh('logcat -c');sh('am start -S -n com.anthropic.claude/.Main '+x);time.sleep(4)
+    # The chat screen may still log its own positions while closing, so close it before clearing the log.
+    sh('am force-stop com.anthropic.claude');time.sleep(1);sh('logcat -c');sh('am start -S -n com.anthropic.claude/.Main '+x);time.sleep(4)
     return {a:(int(b),int(c)) for a,b,c in re.findall(r'AT ([^|]+)\|(\d+)\|(\d+)',sh('logcat -d -s STANDIN'))}
 def tap(p):sh(f'input tap {p[0]} {p[1]}');time.sleep(1)
 def clicks():return re.findall(r'CLICK (.+)',sh('logcat -d -s STANDIN'))
@@ -82,7 +83,7 @@ standin('--ez plain true');time.sleep(3);sh('am start -n com.anthropic.claude/.S
 chat();sh('am start -n com.anthropic.claude/.Secure --ez pw true');stays('password form opened over the card: left open',0)
 a=chat('--ez opens true');tapcard(a,'CARD');time.sleep(4);o,c=times();say('and the browser is still closed after those',len(o)==len(c)==1 and 'Chat' in focus(),str((o,c)))
 a=chat('--ez opens true')
-for i in range(5):tapcard(a,'CARD');time.sleep(1.1)
+for i in range(24):tapcard(a,'CARD');time.sleep([1.1,.8,1.4,.5,1.8,1][i%6])
 time.sleep(3);o,c=times();say('opening again and again',len(o)==len(c) and 'Chat' in focus(),f'{len(o)} opened, {len(c)} shut '+focus()[-30:-1])
 a=chat('--ez opens true');tapcard(a,'CARD');sh("for i in 1 2 3 4 5 6 7 8; do input tap 540 1200 & done; wait");time.sleep(3);say('hammering at the button inside',True,str(clicks())+str(times()))
 a=chat('--ez opens true')
@@ -92,7 +93,7 @@ sh('input keyevent HOME');time.sleep(2);sh(INFO+'com.android.messaging');time.sl
 sh('dumpsys batterystats --reset');t=time.time();a=chat();u0=sh("cat /proc/$(pidof il.shomer.app)/stat").split();time.sleep(20);u1=sh("cat /proc/$(pidof il.shomer.app)/stat").split();say('work while the chat is open',True,f"{(int(u1[13])+int(u1[14])-int(u0[13])-int(u0[14]))/20:.1f}% of one core")
 at=standin();shot('covered')
 for k,p in at.items():tap(p)
-c=clicks();say('only Take control is blocked',c==['Send','Stop','Share','Remote control'],str(c))
+c=clicks();say('only Take control is blocked',c==['Send','Stop','Share','Remote control'],str(c)+str(at))
 at=standin('--ez plain true');shot('plain')
 for k,p in at.items():tap(p)
 c=clicks();say('screen without it: nothing blocked',len(c)==4,str(c))
