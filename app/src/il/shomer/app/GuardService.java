@@ -35,7 +35,7 @@ public class GuardService extends AccessibilityService {
     private long lastExit;
     private final Runnable minute = new Runnable() { public void run() {
         Lock l = Store.lock(GuardService.this, 0);
-        if (holds && l.mode == Lock.OPEN) android.widget.Toast.makeText(GuardService.this, "שומר הדפדפן נפתח. אפשר לכבות או להסיר אותו.", android.widget.Toast.LENGTH_LONG).show();
+        if (holds && !l.holds()) android.widget.Toast.makeText(GuardService.this, "שומר הדפדפן נפתח. אפשר לכבות או להסיר אותו.", android.widget.Toast.LENGTH_LONG).show();
         holds = l.holds();
         h.postDelayed(this, l.mode == Lock.WAITING ? Math.max(1000, Math.min(60000, l.left + 200)) : 60000);
     } };

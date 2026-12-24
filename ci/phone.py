@@ -36,7 +36,7 @@ def press(t):
         sh('input swipe 540 1700 540 1100 300');time.sleep(1)
     return False
 def app():sh('am start -n il.shomer.app/.MainActivity');time.sleep(4)
-P={'go': (539, 1031), 'lock': (831, 1629), 'yes': (539, 1309), 'fake': (539, 1206), 'close': (539, 1476), 'ask': (815, 1629), 'day': (841, 1814), 'dayyes': (539, 1342)}
+P={'go': (539, 1031), 'lock': (831, 1629), 'yes': (539, 1309), 'fake': (539, 1206), 'close': (539, 1476), 'ask': (815, 1629), 'day': (841, 1696), 'dayyes': (539, 1342)}
 def back():
     for i in range(2):sh('input keyevent BACK');time.sleep(.5)
 def fresh():
@@ -142,7 +142,7 @@ else:say('icon in drawer',False)
 say('still installed','il.shomer.app' in sh('pm list packages'))
 app();fresh();tap(P['ask']);t0=time.time();say('open request','>2,' in lockstate());time.sleep(1);tap(P['ask']);time.sleep(1);shot('second-tap');say('a second tap does not cancel the wait','>2,' in lockstate());back();app();time.sleep(1);shot('waiting')
 time.sleep(max(0,480-(time.time()-t0)));say('8 minutes in: still held',not info() and home(),focus()[-60:])
-time.sleep(max(0,665-(time.time()-t0)));app();shot('opened');ok=info();shot('info-open');say('after 10 minutes: settings page opens',ok,focus()[-60:])
+time.sleep(max(0,665-(time.time()-t0)));app();shot('opened');ok=info();shot('info-open');say('after 10 minutes: not locked any more',bool(re.search(r'>0,0,\d+,0,1,',lockstate())),lockstate()[-200:].replace('\n',' '));say('after 10 minutes: settings page opens',ok,focus()[-60:])
 
 fresh();tap(P['day']);shot('ask-day');tap(P['dayyes']);time.sleep(2);shot('day-locked');s=lockstate();say('day lock on',bool(re.search(r'>1,0,\d+,1,1,',s)))
 say('day lock: settings page closed',not info() and home());fresh();tap(P['ask']);time.sleep(1);shot('day-waiting');m=re.search(r'>2,(\d+),',lockstate());say('day lock waits 24 hours',bool(m) and int(m.group(1))>86000000)

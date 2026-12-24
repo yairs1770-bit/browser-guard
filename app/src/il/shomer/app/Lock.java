@@ -18,20 +18,20 @@ final class Lock {
     }
     String text() { return mode + "," + left + "," + last + "," + (full ? 1 : 0) + "," + (passed ? 1 : 0) + "," + (seen ? 1 : 0) + "," + boot; }
     /** Whatever is written on the phone, nobody ever waits longer than the promised time. */
-    private void sane() { if (mode < NONE || mode > OPEN) mode = NONE; left = Math.min(left, mode == OPEN ? WINDOW : full ? DAY : TRIAL); }
+    private void sane() { if (mode < NONE || mode > OPEN || (mode == OPEN && !full)) mode = NONE; /* a trial that opened is simply not locked */ left = Math.min(left, mode == OPEN ? WINDOW : full ? DAY : TRIAL); }
     /** now = time since the phone started. A smaller value than before means it was restarted. */
     void tick(long now) { tick(now, boot); }
     void tick(long now, int start) {
         boolean same = start < 0 || boot < 0 || start == boot;
         long d = same && now >= last ? now - last : now;
         last = now; boot = start;
-        if (mode == WAITING) { left -= d; if (left <= 0) { left = WINDOW; mode = OPEN; passed = true; seen = false; } }
+        if (mode == WAITING) { left -= d; if (left <= 0) { passed = true; seen = false; if (full) { left = WINDOW; mode = OPEN; } else { left = 0; mode = NONE; } } }
         else if (mode == OPEN && seen) { left -= d; if (left <= 0) end(); }
     }
     void see() { if (mode == OPEN && !seen) { seen = true; left = WINDOW; } }
     private void relock() { mode = LOCKED; left = 0; }
-    /** When the open hour ends a day lock returns; a trial simply stops. */
-    private void end() { if (full) relock(); else { mode = NONE; left = 0; } }
+    /** When the open hour ends the day lock returns. */
+    private void end() { relock(); }
     void lock() { if (mode == NONE || mode == OPEN) full = passed; relock(); }
     void ask() { if (mode == LOCKED) { mode = WAITING; left = full ? DAY : TRIAL; } }
     boolean holds() { return mode == LOCKED || mode == WAITING; }
