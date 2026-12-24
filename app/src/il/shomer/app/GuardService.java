@@ -231,12 +231,13 @@ public class GuardService extends AccessibilityService {
         int wide = getResources().getDisplayMetrics().widthPixels;
         AccessibilityNodeInfo pick = null, plain = null, x = label;
         Rect r = new Rect();
+        Rect own = new Rect(); label.getBoundsInScreen(own);
         for (int i = 0; i < 9 && x != null; i++, x = x.getParent()) {
             x.getBoundsInScreen(r);
             if (r.height() > dp(460)) break;
-            if (r.width() < wide * 0.45f) continue;
-            if (plain == null && r.height() >= dp(30)) plain = x;
             if (x.isClickable()) { pick = x; break; }
+            // Not marked as tappable anywhere: the first box that is clearly larger than the words themselves.
+            if (plain == null && i > 0 && r.width() > own.width() + dp(24)) plain = x;
         }
         if (pick == null) pick = plain;
         boolean pill = live && (pick == null || !site(pick, new int[1])), floats = false;
@@ -251,9 +252,9 @@ public class GuardService extends AccessibilityService {
             }
             floats = true;
             for (x = label.getParent(); x != null; x = x.getParent()) if (x.isScrollable()) floats = false;
-            if (pick == null) { if (!floats) return null; pick = label; grow = dp(22); }
+            if (pick == null) { pick = label; grow = dp(22); }
         }
-        if (pick == null) return null;
+        if (pick == null) { pick = label; grow = dp(22); }
         Card c = new Card(); c.node = pick; c.live = live && !pill; c.floats = floats; c.grow = grow; c.seen = SystemClock.uptimeMillis();
         bounds(c, c.at);
         c.area.set(0, 0, wide, Integer.MAX_VALUE);

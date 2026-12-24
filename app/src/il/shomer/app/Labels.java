@@ -24,11 +24,15 @@ final class Labels {
         if (raw == null || raw.length() < 2 || raw.length() > 120) return NONE;
         String s = raw.toString().replaceAll("[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]", "").replaceAll("[\\s\\u00a0]+", " ").trim().toLowerCase(Locale.ROOT);
         if (s.equals("live") || s.equals("בשידור חי")) return LIVE;
+        // The state word next to the name changes: Open when idle, Live while in use.
+        String sep = "[ ,.\u00b7\u2022|]+", state = "(open|live|view|resume|פתיחה|פתח|בשידור חי)";
+        s = (" " + s + " ").replaceFirst("^" + sep + state + sep, " ").replaceFirst(sep + state + sep + "$", " ").trim();
         for (String w : new String[]{"cloud browser", "דפדפן ענן", "דפדפן בענן", "דפדפן הענן"}) {
             if (s.equals(w)) return CARD;
-            if (s.endsWith(w) && site(s.substring(0, s.length() - w.length()).replaceAll("[ ,\u00b7\u2022]+$", ""))) return CARD;
+            if (s.endsWith(w) && site(s.substring(0, s.length() - w.length()).replaceAll(sep + "$", ""))) return CARD;
+            if (s.startsWith(w) && site(s.substring(w.length()).replaceAll("^" + sep, ""))) return CARD;
         }
-        if (s.endsWith("live") && site(s.substring(0, s.length() - 4).replaceAll("[ ,\u00b7\u2022]+$", ""))) return CARD;
+        if (raw.toString().trim().toLowerCase(Locale.ROOT).endsWith("live") && site(s)) return CARD;
         return NONE;
     }
     /** Nothing but the name itself. */
