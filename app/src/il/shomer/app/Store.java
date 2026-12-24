@@ -8,8 +8,13 @@ import java.util.Locale;
 /** Counters on the phone, plus the state shared by the screen and the service. */
 final class Store {
     static volatile boolean serviceOn, testOpen, testCovered;
-    static volatile long diagUntil;
+    static volatile long diagUntil, sawClaude;
+    static volatile int nodes;
+    static volatile String windows = "";
     static final LinkedHashSet<String> diag = new LinkedHashSet<String>();
+    static final LinkedHashSet<String> screens = new LinkedHashSet<String>();
+    /** Which kinds of screens Claude opened and how much of each one can be read. Holds no text from them. */
+    static void screen(String s) { synchronized (diag) { if (screens.size() < 40) screens.add(s); } }
     private Store() {}
     private static SharedPreferences p(Context c) { return c.getSharedPreferences("guard", Context.MODE_PRIVATE); }
     private static String day() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
@@ -35,7 +40,7 @@ final class Store {
     static void note(CharSequence t) {
         if (t == null) return;
         String s = t.toString().trim();
-        if (s.length() == 0 || s.length() > 40) return;
-        synchronized (diag) { if (diag.size() < 80) diag.add(s); }
+        if (s.length() == 0 || s.length() > 60) return;
+        synchronized (diag) { if (diag.size() < 150) diag.add(s); }
     }
 }

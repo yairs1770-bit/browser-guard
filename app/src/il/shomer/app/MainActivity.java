@@ -48,9 +48,10 @@ public class MainActivity extends Activity {
             try {
                 Context c = MainActivity.this;
                 long left = Store.diagUntil - SystemClock.elapsedRealtime();
-                JSONArray a = new JSONArray();
-                synchronized (Store.diag) { for (String s : Store.diag) a.put(s); }
+                JSONArray a = new JSONArray(), near = new JSONArray(), scr = new JSONArray();
+                synchronized (Store.diag) { for (String s : Store.screens) scr.put(s); for (String s : Store.diag) { a.put(s); if (Labels.related(s)) near.put(s); } }
                 Lock l = Store.lock(c, 0);
+                o.put("sdk", android.os.Build.VERSION.SDK_INT).put("screens", scr).put("near", near).put("saw", Store.sawClaude).put("nodes", Store.nodes).put("win", Store.windows);
                 o.put("lock", l.mode).put("full", l.full).put("passed", l.passed).put("wait", (l.left + 59999) / 60000);
                 o.put("on", Store.serviceOn).put("today", Store.today(c)).put("total", Store.total(c)).put("last", Store.last(c))
                  .put("dark", dark()).put("covered", Store.testCovered).put("left", Math.max(0, left / 1000)).put("diag", a);
@@ -64,7 +65,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void info() { open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public void test(boolean on) { Store.testCovered = false; Store.testOpen = on; }
         @JavascriptInterface public void diag() {
-            synchronized (Store.diag) { Store.diag.clear(); }
+            synchronized (Store.diag) { Store.diag.clear(); Store.screens.clear(); }
             Store.diagUntil = SystemClock.elapsedRealtime() + 90000;
             Intent i = getPackageManager().getLaunchIntentForPackage("com.anthropic.claude");
             if (i != null) open(i);

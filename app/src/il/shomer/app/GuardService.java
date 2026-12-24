@@ -52,6 +52,11 @@ public class GuardService extends AccessibilityService {
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         if (e == null) return;
+        if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && SystemClock.elapsedRealtime() < Store.diagUntil
+                && e.getPackageName() != null && CLAUDE.contentEquals(e.getPackageName()) && e.getClassName() != null) {
+            String n = e.getClassName().toString();
+            Store.screen("screen " + n.substring(n.lastIndexOf('.') + 1));
+        }
         boolean windows = e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED
                 || e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
         CharSequence p = e.getPackageName();
@@ -84,6 +89,11 @@ public class GuardService extends AccessibilityService {
             if (r != null) roots.add(r);
         }
         if (roots.isEmpty()) { AccessibilityNodeInfo r = getRootInActiveWindow(); if (r != null) roots.add(r); }
+        if (SystemClock.elapsedRealtime() < Store.diagUntil) {
+            StringBuilder b = new StringBuilder();
+            for (AccessibilityNodeInfo r : roots) if (r.getPackageName() != null && r.getPackageName().toString().contains("claude")) b.append(r.getPackageName()).append(' ');
+            if (b.length() > 0) Store.windows = b.toString().trim();
+        }
         for (AccessibilityNodeInfo r : roots) {
             if (r.getPackageName() == null) continue;
             if (!ours(r.getPackageName())) { if (holds) exits(r); continue; }
@@ -91,6 +101,12 @@ public class GuardService extends AccessibilityService {
             claude |= c;
             seen = 0;
             walk(r, c, take, back);
+            if (c && SystemClock.elapsedRealtime() < Store.diagUntil) {
+                Rect b = new Rect(); r.getBoundsInScreen(b);
+                int[] m = new int[3]; count(r, m);
+                Store.screen("window " + b.width() + "x" + b.height() + " parts " + (m[0] / 10 * 10) + (m[0] < 10 ? "+" + m[0] : "") + " text " + (m[1] > 9 ? "many" : "" + m[1]) + " tap " + (m[2] > 9 ? "many" : "" + m[2]));
+            }
+            if (c) { Store.sawClaude = System.currentTimeMillis(); Store.nodes = seen; }
         }
         while (take.size() > 2) take.remove(take.size() - 1); // there is one such button; never cover a whole screen
         inBrowser = claude && (!take.isEmpty() || !back.isEmpty());
@@ -102,15 +118,17 @@ public class GuardService extends AccessibilityService {
         if (n == null || ++seen > MAX_NODES) return;
         int k = Labels.kind(n.getText());
         if (k == Labels.NONE) k = Labels.kind(n.getContentDescription());
-        if (claude && SystemClock.elapsedRealtime() < Store.diagUntil && button(n) != null) {
-            Store.note(n.getText()); Store.note(n.getContentDescription());
-        }
+        if (claude && SystemClock.elapsedRealtime() < Store.diagUntil) { note(n, n.getText()); note(n, n.getContentDescription()); }
         if (k != Labels.NONE && n.isVisibleToUser()) {
             AccessibilityNodeInfo b = button(n);
             if (b != null) {
                 Rect r = new Rect(); b.getBoundsInScreen(r);
                 if (k == Labels.HAND_BACK) { if (claude) back.add(b); }
                 else if (r.width() > 0 && r.height() > 0 && !covered(take, r)) take.add(r);
+            } else if (k == Labels.TAKE && (Labels.exact(n.getText()) || Labels.exact(n.getContentDescription()))) {
+                // The label is there but nothing around it is marked as tappable: cover the label with a finger's margin.
+                Rect r = new Rect(); n.getBoundsInScreen(r);
+                if (r.width() > 0 && r.height() > 0 && r.height() <= dp(76)) { r.inset(-dp(20), -dp(12)); if (!covered(take, r)) take.add(r); }
             }
         }
         for (int i = 0, c = n.getChildCount(); i < c; i++) walk(n.getChild(i), claude, take, back);
@@ -138,6 +156,20 @@ public class GuardService extends AccessibilityService {
     }
     static volatile GuardService live;
     void relock() { h.post(new Runnable() { public void run() { holds = Store.lock(GuardService.this, 0).holds(); } }); }
+    private void count(AccessibilityNodeInfo n, int[] m) {
+        if (n == null || ++m[0] > 1500) return;
+        if (n.getText() != null || n.getContentDescription() != null) m[1]++;
+        if (n.isClickable()) m[2]++;
+        for (int i = 0, c = n.getChildCount(); i < c; i++) count(n.getChild(i), m);
+    }
+    private void note(AccessibilityNodeInfo n, CharSequence t) {
+        if (t == null) return;
+        String s = t.toString().trim();
+        if (Labels.related(s) && s.length() <= 40) {
+            Rect r = new Rect(); n.getBoundsInScreen(r);
+            Store.note(s + " [" + (n.isClickable() ? "c" : "-") + (button(n) != null ? "b" : "-") + (n.isVisibleToUser() ? "v" : "-") + " " + Math.round(r.height() / getResources().getDisplayMetrics().density) + "]");
+        } else if (button(n) != null) Store.note(s);
+    }
     private static boolean covered(List<Rect> l, Rect r) { for (Rect x : l) if (x.contains(r)) return true; return false; }
 
     /** The tappable element holding the label; null for ordinary text, such as a chat message that mentions it. */

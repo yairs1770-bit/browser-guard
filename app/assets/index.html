@@ -52,12 +52,12 @@ h2{font-size:20px;font-weight:800;margin:0 2px 10px}
 <div class="row"><div class="n">3</div><div><b>הטלפון כתב שההגדרה מוגבלת?</b><span>בפרטי האפליקציה לחץ על שלוש הנקודות למעלה, אשר הגדרות מוגבלות, וחזור לשלב 1.</span><button class="link" id="inf">פתיחת פרטי האפליקציה</button></div></div></div></div>
 <div id="onb"><h2>נעילה</h2><div class="card"><div class="row"><div style="flex:1"><b id="kh"></b><span id="ks"></span><div id="clock" dir="ltr"></div><button class="link" id="k1"></button></div></div></div>
 <h2>חסימות</h2><div class="card"><div class="nums"><div><strong id="td"></strong><span>היום</span></div><div><strong id="tt"></strong><span>בסך הכול</span></div></div><div id="last"></div></div>
-<h2>הכפתור עדיין נלחץ ב-Claude?</h2><div class="card"><div class="row"><div><b id="dh"></b><span id="ds"></span><div class="chips" id="ch"></div><button class="link" id="dg"></button> <button class="link" id="cp">העתקת הרשימה</button></div></div></div></div>
+<h2>הכפתור עדיין נלחץ ב-Claude?</h2><div class="card"><div class="row"><div><b id="dh"></b><span id="ds"></span><div class="chips" id="ch"></div><button class="link" id="dg"></button> <button class="link" id="cp">העתקת הדוח</button></div></div></div></div>
 </main>
 <div id="q" class="ov" hidden><h1 id="qh"></h1><p id="qp"></p><button class="main" id="qy">נעילה</button><button class="link" id="qn">לא עכשיו</button></div>
 <div id="t" class="ov" hidden><h1 id="th"></h1><p id="tp"></p><button id="fake">Take control</button><button class="main" id="x">סגירה</button></div>
 <script>
-const $=i=>document.getElementById(i),A=window.App;let S={},t0=0,hit=false;
+const $=i=>document.getElementById(i),A=window.App;let S={},t0=0,hit=false,done=false;
 function set(e,v){if(e.textContent!==v)e.textContent=v}
 function draw(){S=JSON.parse(A.state());const b=document.body,on=S.on;document.documentElement.classList.toggle('dark',S.dark);b.classList.toggle('on',on);
 set($('h'),on?'השומר פועל':'השומר כבוי');set($('s'),on?'הכפתור Take control חסום באפליקציה של Claude.':'הכפתור Take control עדיין פתוח ללחיצה.');set($('go'),on?'בדיקת החסימה':'הפעלת השומר');
@@ -67,15 +67,15 @@ set($('ks'),[can?(S.passed?'הניסיון עבר. עכשיו אפשר לנעו�
 $('clock').hidden=k<2;set($('clock'),Math.floor(w/60)+':'+String(w%60).padStart(2,'0'));
 set($('k1'),[S.passed?'נעילה ליום':'נעילת ניסיון','בקשת פתיחה','ביטול הבקשה',S.full?'נעילה עכשיו':'נעילה ליום'][k]);$('k1').hidden=!k&&!can;
 set($('qh'),S.passed?'לנעול ליום?':'להתחיל נעילת ניסיון?');set($('qp'),S.passed?'מרגע הנעילה אי אפשר לכבות או להסיר את השומר מיד. מבקשים פתיחה, ומחכים 24 שעות שבהן הטלפון דולק.':'השומר יינעל. נסה לכבות אותו מההגדרות, ואז בקש פתיחה וחכה 10 דקות. רק אחרי שזה יעבוד אפשר יהיה לנעול ליום.');
-const n=S.diag.length;set($('dh'),S.left?'מקליט שמות כפתורים, עוד '+S.left+' שניות':n?'נמצאו '+n+' שמות':'אפשר לבדוק איך הכפתור נקרא אצלך');
-set($('ds'),n&&!S.left?'השמות נשארים בטלפון עד שתעתיק אותם. ייתכן שיש ביניהם גם שמות של שיחות, אז עבור עליהם לפני שתשלח.':'השומר יפתח את Claude ל-90 שניות וירשום את שמות הכפתורים. פתח שם את תצוגת הדפדפן וחזור לכאן.');
-set($('dg'),n?'בדיקה מחדש':'התחלת הבדיקה');$('dg').hidden=!!S.left;$('cp').hidden=!n;
-if($('ch').childElementCount!==n){$('ch').textContent='';S.diag.forEach(x=>{const i=document.createElement('i');i.textContent=x;$('ch').append(i)})}
+const n=S.near.length,D=S.left||S.diag.length||done;set($('dh'),S.left?'רושם שמות כפתורים, עוד '+S.left+' שניות':D?S.near.length?'נמצאו שמות שקשורים לשליטה':S.saw?'Claude נקרא, אבל אין בו שם כזה':'השומר לא מצליח לקרוא את Claude':'אפשר לבדוק איך הכפתור נקרא אצלך');
+set($('ds'),D&&!S.left?'לחץ על העתקת הדוח והדבק אותו בשיחה עם Claude. הוא כולל רק שמות שקשורים לשליטה או לדפדפן, וסוגי מסכים בלי הטקסט שבהם.':'השומר יפתח את Claude ל-90 שניות וירשום את שמות הכפתורים. פתח שם את תצוגת הדפדפן וחזור לכאן.');
+set($('dg'),D?'בדיקה מחדש':'התחלת הבדיקה');$('dg').hidden=!!S.left;$('cp').hidden=!D||!!S.left;
+if($('ch').childElementCount!==n){$('ch').textContent='';S.near.forEach(x=>{const i=document.createElement('i');i.textContent=x;$('ch').append(i)})}
 if(!$('t').hidden){const late=Date.now()-t0>4000;set($('th'),hit?'הכפתור לא נחסם':S.covered?'החסימה עובדת':late?'הכפתור לא זוהה':'בודק...');
 set($('tp'),hit?'הלחיצה עברה. כתוב ל-Claude שהבדיקה נכשלה.':S.covered?'הכפתור מכוסה. נסה ללחוץ עליו: לא אמור לקרות כלום.':late?'כבה והפעל את השומר במסך הנגישות, ונסה שוב.':'השומר אמור לכסות את הכפתור תוך רגע.')}}
 window.closeTest=()=>{$('q').hidden=true;$('t').hidden=true;A.test(false)};
 $('go').onclick=()=>{if(!S.on)return A.access();hit=false;t0=Date.now();A.test(true);$('t').hidden=false;draw()};
 $('k1').onclick=()=>{if(S.lock===1)A.ask();else if(S.lock===0||S.lock===3&&!S.full){$('q').hidden=false;return}else A.lock();draw()};$('qy').onclick=()=>{A.lock();$('q').hidden=true;draw()};$('qn').onclick=()=>{$('q').hidden=true};
-$('fake').onclick=()=>{hit=true;draw()};$('x').onclick=closeTest;$('inf').onclick=()=>A.info();$('dg').onclick=()=>A.diag();$('cp').onclick=()=>{A.copy(S.diag.join('\n'));$('cp').textContent='הועתק'};
+$('fake').onclick=()=>{hit=true;draw()};$('x').onclick=closeTest;$('inf').onclick=()=>A.info();$('dg').onclick=()=>{done=true;A.diag()};$('cp').onclick=()=>{A.copy('שומר 0.5 | אנדרואיד '+S.sdk+' | פועל: '+S.on+' | נקרא: '+(S.saw?new Date(S.saw).toLocaleTimeString('he'):'לא')+' | פריטים: '+S.nodes+' | '+S.win+' | כפתורים אחרים: '+(S.diag.length-S.near.length)+'\n'+S.near.concat(S.screens).join('\n'));$('cp').textContent='הועתק'};
 draw();setInterval(draw,500);
 </script></body></html>
