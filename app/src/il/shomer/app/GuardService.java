@@ -44,7 +44,10 @@ public class GuardService extends AccessibilityService {
     private static final int SECURE = 6;
     private final List<Integer> claudeWindows = new ArrayList<Integer>();
     private boolean asking, closes, looping;
-    private long nextAsk, lastClose, cardAt;
+    private long nextAsk, lastClose, cardAt, tapAt;
+    private boolean hinted;
+    private String screen = "", chatScreen = "", tapped = "", words = "", viewer = "", maybe = "";
+    private int sure;
     private boolean cardNow, sealed, isBrowser, viewerWords;
     private int closeTries;
     private final Runnable watch = new Runnable() { public void run() { watch(); } };
@@ -69,6 +72,16 @@ public class GuardService extends AccessibilityService {
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         if (e == null) return;
+        if (e.getPackageName() != null && CLAUDE.contentEquals(e.getPackageName())) {
+            if (e.getEventType() == AccessibilityEvent.TYPE_VIEW_CLICKED) {
+                StringBuilder b = new StringBuilder();
+                if (e.getContentDescription() != null) b.append(e.getContentDescription());
+                for (CharSequence t : e.getText()) if (t != null) b.append(b.length() > 0 ? " " : "").append(t);
+                tapped = b.length() > 40 ? "" : b.toString();
+                if (Labels.hint(b)) tapAt = SystemClock.uptimeMillis();
+            }
+            if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && e.getClassName() != null && e.getClassName().toString().startsWith(CLAUDE)) screen = e.getClassName().toString();
+        }
         if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && SystemClock.elapsedRealtime() < Store.diagUntil
                 && e.getPackageName() != null && CLAUDE.contentEquals(e.getPackageName()) && e.getClassName() != null) {
             String n = e.getClassName().toString();
@@ -126,7 +139,7 @@ public class GuardService extends AccessibilityService {
             claude |= c;
             seen = 0;
             walk(r, c, take, back);
-            if (c) { seen = 0; look(r, found, taps); }
+            if (c) { if (!sealed) { hinted = false; words = ""; } seen = 0; look(r, found, taps); }
             if (c && SystemClock.elapsedRealtime() < Store.diagUntil) {
                 Rect b = new Rect(); r.getBoundsInScreen(b);
                 int[] m = new int[3]; count(r, m);
@@ -139,7 +152,7 @@ public class GuardService extends AccessibilityService {
         inBrowser = claude && (!take.isEmpty() || !back.isEmpty());
         show(take, claude);
         viewerWords = !take.isEmpty() || !back.isEmpty() || (sealed && !found.isEmpty());
-        cardNow = !found.isEmpty();
+        cardNow = !found.isEmpty() || (hinted && !sealed);
         if (cardNow) cardAt = SystemClock.uptimeMillis();
         if (closes) found.clear();
         settle(found, taps, bottom);
@@ -302,17 +315,24 @@ public class GuardService extends AccessibilityService {
             // Back in the chat: remember the card at once, in case it is pressed again before the next look.
             if (cardNow) cardAt = SystemClock.uptimeMillis();
             if (sealed) queue(0);
-            sealed = isBrowser = false; return;
+            sealed = isBrowser = false; chatScreen = screen; return;
         }
         long now = SystemClock.uptimeMillis();
         // Not every protected screen is the browser. It is, if the browser card was on screen just before,
         // or if the window itself shows the browser's own buttons. A form with a password box never is.
         if (!sealed) {
-            sealed = true; isBrowser = now - cardAt < 2500;
+            sealed = true; isBrowser = now - cardAt < 4000 || now - tapAt < 15000;
             Store.sealed++; if (isBrowser) Store.sealedBrowser++;
+            if (!isBrowser) Store.why = "לחיצה [" + tapped + "] מילים [" + words + "] מסך [" + screen.substring(screen.lastIndexOf('.') + 1) + "] פריטים " + Store.nodes + " כרטיס לפני " + (cardAt == 0 ? "-" : (now - cardAt) / 100 / 10f);
+            if (isBrowser && !screen.equals(chatScreen) && !password(id)) {
+                sure = screen.equals(maybe) ? sure + 1 : 1; maybe = screen;
+                if (sure >= 2) viewer = screen;
+            }
             if (SystemClock.elapsedRealtime() < Store.diagUntil)
                 android.widget.Toast.makeText(this, isBrowser ? "מסך מוגן: הדפדפן" : "מסך מוגן אחר. השומר לא נוגע בו.", android.widget.Toast.LENGTH_LONG).show();
         }
+        // A separate screen that was twice opened from the card is the browser, wherever it is opened from later.
+        if (!isBrowser && viewer.length() > 0 && viewer.equals(screen) && !screen.equals(chatScreen)) isBrowser = true;
         if (!(isBrowser || viewerWords) || password(id)) { hurry(700); return; }
         // One press at a time: only on the window that was asked about, and only after the last press had time to work.
         if (front() != id) { hurry(200); return; }
@@ -337,6 +357,10 @@ public class GuardService extends AccessibilityService {
                 for (Card o : found) if (o.node.equals(c.node) || o.at.contains(c.at)) twice = true;
                 if (!twice) found.add(c);
             }
+        }
+        if (n.isVisibleToUser() && !n.isEditable()) for (CharSequence t : new CharSequence[]{n.getText(), n.getContentDescription()}) if (Labels.hint(t)) {
+            hinted = true;
+            if (words.length() < 160 && t.length() <= 40 && !words.contains(t)) words += (words.length() > 0 ? " / " : "") + t;
         }
         if (n.isClickable() || n.isEditable()) taps.add(n);
         for (int i = 0, m = n.getChildCount(); i < m; i++) look(n.getChild(i), found, taps);

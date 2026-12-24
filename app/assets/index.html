@@ -67,9 +67,9 @@ set($('ks'),[can?(S.passed?'הניסיון עבר. עכשיו אפשר לנעו�
 $('clock').hidden=k<2;set($('clock'),Math.floor(w/60)+':'+String(w%60).padStart(2,'0'));
 set($('k1'),[S.passed?'נעילה ליום':'נעילת ניסיון','בקשת פתיחה','ביטול הבקשה',S.full?'נעילה עכשיו':'נעילה ליום'][k]);$('k1').hidden=!k&&!can;
 set($('qh'),S.passed?'לנעול ליום?':'להתחיל נעילת ניסיון?');set($('qp'),S.passed?'מרגע הנעילה אי אפשר לכבות או להסיר את השומר מיד. מבקשים פתיחה, ומחכים 24 שעות שבהן הטלפון דולק.':'השומר יינעל. נסה לכבות אותו מההגדרות, ואז בקש פתיחה וחכה 10 דקות. רק אחרי שזה יעבוד אפשר יהיה לנעול ליום.');
-const n=S.near.length,D=S.left||S.diag.length||done;const T=Math.floor(S.left/60)+':'+String(S.left%60).padStart(2,'0'),O=S.sealed-S.sealedB;
-set($('dh'),S.left?'הסיור פועל, נשארו '+T:D?(!S.looks?'הסיור לא הצליח לבדוק':O?'נמצאו '+O+' מסכים מוגנים אחרים':'לא נמצאו מסכים מוגנים אחרים'):'סיור במסכים של Claude');
-set($('ds'),S.left?'עבור עכשיו בכל המסכים של Claude. כשמסך מוגן מצילום נפתח, תופיע הודעה.':D&&!S.looks?'לא נבדק אף מסך, ולכן אין תשובה. לוודא שהשומר פועל, ולנסות שוב.':D?'הדפדפן נפתח '+S.sealedB+' פעמים. במסכים מוגנים אחרים השומר לא נוגע. אפשר להעתיק את הדוח ולשלוח ל-Claude.':'השומר יפתח את Claude ל-5 דקות, ויגיד לך על כל מסך שאי אפשר לצלם. ככה תדע בוודאות אם יש עוד כאלה.');
+const n=S.near.length,D=S.left||S.diag.length||done||S.why;const T=Math.floor(S.left/60)+':'+String(S.left%60).padStart(2,'0'),O=S.sealed-S.sealedB;
+set($('dh'),S.left?'הסיור פועל, נשארו '+T:D?(!S.looks&&!S.why?'הסיור לא הצליח לבדוק':O?'נמצאו '+O+' מסכים מוגנים אחרים':'לא נמצאו מסכים מוגנים אחרים'):'סיור במסכים של Claude');
+set($('ds'),S.left?'עבור עכשיו בכל המסכים של Claude. כשמסך מוגן מצילום נפתח, תופיע הודעה.':D&&!S.looks&&!S.why?'לא נבדק אף מסך, ולכן אין תשובה. לוודא שהשומר פועל, ולנסות שוב.':D?'הדפדפן נפתח '+S.sealedB+' פעמים. במסכים מוגנים אחרים השומר לא נוגע. אפשר להעתיק את הדוח ולשלוח ל-Claude.':'השומר יפתח את Claude ל-5 דקות, ויגיד לך על כל מסך שאי אפשר לצלם. ככה תדע בוודאות אם יש עוד כאלה.');
 set($('dg'),D?'סיור חדש':'התחלת הסיור');$('dg').hidden=!!S.left;$('cp').hidden=!D||!!S.left;
 if($('ch').childElementCount!==n){$('ch').textContent='';S.near.forEach(x=>{const i=document.createElement('i');i.textContent=x;$('ch').append(i)})}
 if(!$('t').hidden){const late=Date.now()-t0>4000;set($('th'),hit?'הכפתור לא נחסם':S.covered?'החסימה עובדת':late?'הכפתור לא זוהה':'בודק...');
@@ -77,6 +77,6 @@ set($('tp'),hit?'הלחיצה עברה. כתוב ל-Claude שהבדיקה נכש
 window.closeTest=()=>{$('q').hidden=true;$('t').hidden=true;A.test(false)};
 $('go').onclick=()=>{if(!S.on)return A.access();hit=false;t0=Date.now();A.test(true);$('t').hidden=false;draw()};
 $('k1').onclick=()=>{if(S.lock===1)A.ask();else if(S.lock===0||S.lock===3&&!S.full){$('q').hidden=false;return}else A.lock();draw()};$('qy').onclick=()=>{A.lock();$('q').hidden=true;draw()};$('qn').onclick=()=>{$('q').hidden=true};
-$('fake').onclick=()=>{hit=true;draw()};$('x').onclick=closeTest;$('inf').onclick=()=>A.info();$('dg').onclick=()=>{done=true;A.diag()};$('cp').onclick=()=>{A.copy('שומר 0.7 | אנדרואיד '+S.sdk+' | חלון '+S.shot+' | בדיקות '+S.looks+' | מוגנים '+S.sealed+', מהם דפדפן '+S.sealedB+' | פועל: '+S.on+' | נקרא: '+(S.saw?new Date(S.saw).toLocaleTimeString('he'):'לא')+' | פריטים: '+S.nodes+' | '+S.win+' | כפתורים אחרים: '+(S.diag.length-S.near.length)+'\n'+S.near.concat(S.screens).join('\n'));$('cp').textContent='הועתק'};
+$('fake').onclick=()=>{hit=true;draw()};$('x').onclick=closeTest;$('inf').onclick=()=>A.info();$('dg').onclick=()=>{done=true;A.diag()};$('cp').onclick=()=>{A.copy('שומר 0.8 | אנדרואיד '+S.sdk+' | חלון '+S.shot+' | בדיקות '+S.looks+' | מוגנים '+S.sealed+', מהם דפדפן '+S.sealedB+' | לא זוהה: '+(S.why||'-')+' | פועל: '+S.on+' | נקרא: '+(S.saw?new Date(S.saw).toLocaleTimeString('he'):'לא')+' | פריטים: '+S.nodes+' | '+S.win+' | כפתורים אחרים: '+(S.diag.length-S.near.length)+'\n'+S.near.concat(S.screens).join('\n'));$('cp').textContent='הועתק'};
 draw();setInterval(draw,500);
 </script></body></html>

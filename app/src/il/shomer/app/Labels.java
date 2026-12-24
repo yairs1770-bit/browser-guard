@@ -35,6 +35,14 @@ final class Labels {
         if (raw.toString().trim().toLowerCase(Locale.ROOT).endsWith("live") && site(s)) return CARD;
         return NONE;
     }
+    /** Looser than card(): any short label that could belong to the browser card. Only used to explain a protected screen that opens right after it. */
+    static boolean hint(CharSequence raw) {
+        if (raw == null || raw.length() < 2 || raw.length() > 120) return false;
+        String s = raw.toString().replaceAll("[^\\p{L}\\p{N}]+", " ").trim().toLowerCase(Locale.ROOT);
+        if (s.matches("(open|live|פתח|פתיחה|בשידור חי|שידור חי)( button| כפתור| לחצן)?")) return true;
+        if (s.startsWith("used the browser")) return false;
+        return s.contains("cloud browser") || s.length() <= 40 && s.matches("(.* )?(browser|remote browser|live view)( .*)?") || s.length() <= 40 && s.matches(".*דפדפן ?ב?ה?ענן.*");
+    }
     /** Nothing but the name itself. */
     static boolean exact(CharSequence raw) {
         String s = raw == null ? "" : raw.toString().replaceAll("[^\\p{L} ]", "").trim().toLowerCase(Locale.ROOT);

@@ -70,17 +70,19 @@ for how in('opens','same'):
     a=chat(f'--ez {how} true');tapcard(a,'CARD');time.sleep(4);o,c=times();say(f'control {how}: stays open without guard',len(o)==1 and not c,str((o,c)))
 on();sh('am start -n il.shomer.app/.MainActivity');time.sleep(3)
 for how in('opens','same'):
-    for name,x,k in(('small card','','CARD'),('live card','--ez big true','CARD'),('open button','--ez chip true','CHIP'),('Live bubble','--ez pill true','PILL')):
+    for name,x,k in(('small card','','CARD'),('live card','--ez big true','CARD'),('open button','--ez chip true','CHIP'),('odd label','--ez chip true --es odd View_cloud_browser_session','CHIP'),('one word','--ez chip true --es odd Open','CHIP'),('Live bubble','--ez pill true','PILL')):
         a=chat(f'--ez {how} true {x}');ms=[]
         for i in range(4):
             tapcard(a,k);time.sleep(3)
         time.sleep(1);o,c=times();ms=[y-x for x,y in zip(o,c)];f=focus()
         say(f'{how}, {name}: closed every time and back in the chat',len(o)==4 and len(c)==4 and 'Chat' in f,f'open for ms {ms} {f[-30:-1]}')
         if name=='small card':shot(f'after-{how}')
+a=chat('--ez opens true --ez chip true --ei late 3000');tapcard(a,'CHIP');time.sleep(7);o,c=times();say('browser that opens 3 s late',len(o)==len(c)==1 and 'Chat' in focus(),str((o,c)))
+a=chat('--ez opens true --ez chip true --es odd mute');tapcard(a,'CHIP');time.sleep(5);o,c=times();say('button that cannot be read, after the screen was learned',len(o)==len(c)==1 and 'Chat' in focus(),str((o,c)))
 def stays(name,how):
-    time.sleep(7);o,c=times();say(name,len(o)==1 and not c and 'Secure' in focus(),str((o,c))+focus()[-30:-1]);sh('input keyevent BACK');time.sleep(1.5)
-standin('--ez plain true');time.sleep(3);sh('am start -n com.anthropic.claude/.Secure');stays('another protected screen, not from the card: left open',0)
-chat();sh('am start -n com.anthropic.claude/.Secure --ez pw true');stays('password form opened over the card: left open',0)
+    time.sleep(7);o,c=times();say(name,len(o)==1 and not c and 'Other' in focus(),str((o,c))+focus()[-30:-1]);sh('input keyevent BACK');time.sleep(1.5)
+standin('--ez plain true');time.sleep(3);sh('am start -n com.anthropic.claude/.Other');stays('another protected screen, not from the card: left open',0)
+chat();sh('am start -n com.anthropic.claude/.Other --ez pw true');stays('password form opened over the card: left open',0)
 a=chat('--ez opens true');tapcard(a,'CARD');time.sleep(4);o,c=times();say('and the browser is still closed after those',len(o)==len(c)==1 and 'Chat' in focus(),str((o,c)))
 a=chat('--ez opens true')
 for i in range(24):tapcard(a,'CARD');time.sleep([1.1,.8,1.4,.5,1.8,1][i%6])

@@ -15,6 +15,8 @@ final class Store {
     static final LinkedHashSet<String> screens = new LinkedHashSet<String>();
     /** Which kinds of screens Claude opened and how much of each one can be read. Holds no text from them. */
     static void screen(String s) { synchronized (diag) { if (screens.size() < 40) screens.add(s); } }
+    /** What led to the last protected screen that was not recognised as the browser. */
+    static volatile String why = "";
     private Store() {}
     private static SharedPreferences p(Context c) { return c.getSharedPreferences("guard", Context.MODE_PRIVATE); }
     private static String day() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }

@@ -7,7 +7,7 @@ public class Chat extends Activity {
   TextView t(String s,final String log){TextView v=new TextView(this);v.setText(s);v.setTextSize(17);v.setPadding(p(16),p(10),p(16),p(10));if(log!=null)on(v,log);return v;}
   boolean same,sec;
   void on(View v,final String log){v.setOnClickListener(new View.OnClickListener(){public void onClick(View x){Log.i("STANDIN","CLICK "+log);
-    if(log.equals("CARD")||log.equals("PILL")){if(same)secure(true);else if(getIntent().getBooleanExtra("opens",false))startActivity(new Intent(Chat.this,Secure.class));}}});}
+    if(log.equals("CARD")||log.equals("PILL")){if(same)secure(true);else if(getIntent().getBooleanExtra("opens",false))h.postDelayed(new Runnable(){public void run(){startActivity(new Intent(Chat.this,Secure.class));}},getIntent().getIntExtra("late",0));}}});}
   FrameLayout over;
   /** The other way an app can do it: the browser is drawn inside the same window, which becomes uncapturable meanwhile. */
   void secure(boolean on){sec=on;if(on){getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);over=new FrameLayout(this);over.setBackgroundColor(0xFF222222);over.setClickable(true);addContentView(over,new ViewGroup.LayoutParams(-1,-1));Log.i("STANDIN","SECURE open "+SystemClock.uptimeMillis());}
@@ -24,7 +24,7 @@ public class Chat extends Activity {
     card=new LinearLayout(this);card.setOrientation(1);card.setBackground(bg(0xFFE3E7EC,18));on(card,"CARD");
     pic=new View(this);pic.setBackgroundColor(0xFF9DB7E8);card.addView(pic,-1,p(168));TextView site=t("he.wikipedia.org",null);site.setPadding(p(16),p(10),p(16),0);card.addView(site);sub=t("Live",null);sub.setPadding(p(16),0,p(16),p(10));card.addView(sub);
     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(p(16),p(8),p(16),p(8));l.addView(card,lp);
-    chip=new LinearLayout(this);chip.setBackground(bg(0xFFE3E7EC,24));chip.addView(t("Cloud browser",null));TextView op=t("Open",null);op.setTextColor(0xFF1A73E8);chip.addView(op);on(chip,"CARD");
+    chip=new LinearLayout(this);chip.setBackground(bg(0xFFE3E7EC,24));final String odd=i.getStringExtra("odd");chip.addView(t(odd==null?"Cloud browser":odd.replace("_"," "),null));TextView op=t(odd==null?"Open":" ",null);if("mute".equals(odd))chip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);op.setTextColor(0xFF1A73E8);chip.addView(op);on(chip,"CARD");
     LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.setMargins(p(16),p(8),p(16),p(8));l.addView(chip,cp);at(chip,"CHIP");
     LinearLayout row=new LinearLayout(this);for(final String s:new String[]{"Copy","Retry"}){Button x=new Button(this);x.setText(s);on(x,s);row.addView(x);}l.addView(row);
     for(int k=0;k<14;k++)l.addView(t("More text "+k+". It keeps going so that there is something to scroll.","text"));
