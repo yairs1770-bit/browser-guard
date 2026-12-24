@@ -76,6 +76,11 @@ for how in('opens','same'):
         time.sleep(1);o,c=times();ms=[y-x for x,y in zip(o,c)];f=focus()
         say(f'{how}, {name}: closed every time and back in the chat',len(o)==4 and len(c)==4 and 'Chat' in f,f'open for ms {ms} {f[-30:-1]}')
         if name=='small card':shot(f'after-{how}')
+def stays(name,how):
+    time.sleep(7);o,c=times();say(name,len(o)==1 and not c and 'Secure' in focus(),str((o,c))+focus()[-30:-1]);sh('input keyevent BACK');time.sleep(1.5)
+standin('--ez plain true');time.sleep(3);sh('am start -n com.anthropic.claude/.Secure');stays('another protected screen, not from the card: left open',0)
+chat();sh('am start -n com.anthropic.claude/.Secure --ez pw true');stays('password form opened over the card: left open',0)
+a=chat('--ez opens true');tapcard(a,'CARD');time.sleep(4);o,c=times();say('and the browser is still closed after those',len(o)==len(c)==1 and 'Chat' in focus(),str((o,c)))
 a=chat('--ez opens true')
 for i in range(5):tapcard(a,'CARD');time.sleep(1.1)
 time.sleep(3);o,c=times();say('opening again and again',len(o)==len(c) and 'Chat' in focus(),f'{len(o)} opened, {len(c)} shut '+focus()[-30:-1])

@@ -44,7 +44,8 @@ public class GuardService extends AccessibilityService {
     private static final int SECURE = 6;
     private final List<Integer> claudeWindows = new ArrayList<Integer>();
     private boolean asking, closes, looping;
-    private long nextAsk, lastClose;
+    private long nextAsk, lastClose, cardAt;
+    private boolean sealed, isBrowser, viewerWords;
     private int closeTries;
     private final Runnable watch = new Runnable() { public void run() { watch(); } };
 
@@ -137,6 +138,8 @@ public class GuardService extends AccessibilityService {
         claudeUp = claude;
         inBrowser = claude && (!take.isEmpty() || !back.isEmpty());
         show(take, claude);
+        viewerWords = !take.isEmpty() || !back.isEmpty() || (sealed && !found.isEmpty());
+        if (!found.isEmpty() && !sealed) cardAt = SystemClock.uptimeMillis();
         if (closes) found.clear();
         settle(found, taps, bottom);
         if (!claudeWindows.isEmpty()) hurry(windowsNew() ? 0 : 1500);
@@ -270,6 +273,18 @@ public class GuardService extends AccessibilityService {
             AccessibilityService.class.getMethod("takeScreenshotOfWindow", int.class, java.util.concurrent.Executor.class, cb).invoke(this, id, ex, back);
         } catch (Exception e) { asking = false; Store.shot = "none"; }
     }
+    private boolean password(int id) {
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) if (w.getId() == id) { AccessibilityNodeInfo r = w.getRoot(); return r != null && password(r, new int[1]); }
+        } catch (RuntimeException ignored) {}
+        return false;
+    }
+    private static boolean password(AccessibilityNodeInfo n, int[] m) {
+        if (n == null || ++m[0] > 800) return false;
+        if (n.isPassword()) return true;
+        for (int i = 0, c = n.getChildCount(); i < c; i++) if (password(n.getChild(i), m)) return true;
+        return false;
+    }
     private final Runnable unstick = new Runnable() { public void run() { asking = false; if (!claudeWindows.isEmpty()) hurry(500); } };
     private static void drop(Object result) {
         try { Object b = result.getClass().getMethod("getHardwareBuffer").invoke(result); b.getClass().getMethod("close").invoke(b); } catch (Exception ignored) {}
@@ -280,8 +295,17 @@ public class GuardService extends AccessibilityService {
         Store.shot = "" + code;
         if (code != 0 && code != SECURE) { hurry(1500); return; }
         if (!closes) { closes = true; cards.clear(); trim(shields, 0); }
-        if (code == 0) { closeTries = 0; return; }
+        if (code == 0) { closeTries = 0; sealed = isBrowser = false; return; }
         long now = SystemClock.uptimeMillis();
+        // Not every protected screen is the browser. It is, if the browser card was on screen just before,
+        // or if the window itself shows the browser's own buttons. A form with a password box never is.
+        if (!sealed) {
+            sealed = true; isBrowser = now - cardAt < 2500;
+            Store.sealed++; if (isBrowser) Store.sealedBrowser++;
+            if (SystemClock.elapsedRealtime() < Store.diagUntil)
+                android.widget.Toast.makeText(this, isBrowser ? "מסך מוגן: הדפדפן" : "מסך מוגן אחר. השומר לא נוגע בו.", android.widget.Toast.LENGTH_LONG).show();
+        }
+        if (!(isBrowser || viewerWords) || password(id)) { hurry(700); return; }
         // One press at a time: only on the window that was asked about, and only after the last press had time to work.
         if (front() != id) { hurry(200); return; }
         if (now - lastClose < 900) { hurry(900 - (now - lastClose)); return; }
