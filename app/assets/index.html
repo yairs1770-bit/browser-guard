@@ -1,0 +1,81 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:As;font-weight:400;src:url(assistant-hebrew-400-normal.woff2);unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:As;font-weight:600;src:url(assistant-hebrew-600-normal.woff2);unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:As;font-weight:800;src:url(assistant-hebrew-800-normal.woff2);unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:As;font-weight:400;src:url(assistant-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:As;font-weight:600;src:url(assistant-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:As;font-weight:800;src:url(assistant-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#F8FAFD;--hero:#D3E3FD;--card:#fff;--ink:#1F1F1F;--sub:#4F5662;--line:#DDE3EA;--blue:#1A73E8;--on:#fff;--soft:#E8F0FE;--deep:#0B3D91;--phone:#fff;--edge:#0B3D91;--bar:#C4D7F7}
+.dark{--bg:#111418;--hero:#1B2A41;--card:#1D2126;--ink:#E6E8EB;--sub:#B0B7C1;--line:#333A43;--blue:#8AB4F8;--on:#0B2A5B;--soft:#243349;--deep:#C6DAFC;--phone:#111418;--edge:#8AB4F8;--bar:#33476A}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:400 17px/1.5 As,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:32px}
+button{font:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.hero{background:var(--hero);border-radius:0 0 36px 36px;padding:20px 24px 28px;text-align:center}
+.hero svg{width:min(250px,66vw);display:block;margin:0 auto 14px}
+h1{font-size:34px;line-height:1.15;font-weight:800;color:var(--deep)}.hero p{color:var(--ink);margin:6px auto 20px;max-width:21em}
+.main{display:block;width:100%;max-width:380px;margin:auto;height:60px;border-radius:30px;background:var(--blue);color:var(--on);font-weight:800;font-size:20px}
+.main:active{filter:brightness(.92)}
+#cap{transition:transform .5s cubic-bezier(.2,.9,.3,1.15);transform:translateY(-104px)}.on #cap{transform:none}
+#hand{transition:opacity .2s}.on #hand{opacity:0}
+main{max-width:560px;margin:auto;padding:24px 20px 0}
+h2{font-size:20px;font-weight:800;margin:0 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px 18px;margin-bottom:26px}
+.row{display:flex;gap:14px;padding:16px 0}.row+.row{border-top:1px solid var(--line)}
+.n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--deep);font-weight:800;display:grid;place-items:center}
+.row b{font-weight:800;display:block}.row span{color:var(--sub);display:block}
+.link{background:var(--soft);color:var(--deep);font-weight:600;border-radius:20px;height:44px;padding:0 18px;margin-top:10px}
+.nums{display:flex}.nums div{flex:1;padding:14px 4px;text-align:center}.nums div+div{border-inline-start:1px solid var(--line)}
+.nums strong{display:block;font-size:32px;line-height:1.2;font-weight:800;color:var(--deep)}.nums span{color:var(--sub);font-size:15px}
+#last{color:var(--sub);text-align:center;border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+#clock{font-size:52px;line-height:1.2;font-weight:800;color:var(--deep);text-align:center;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips i{font-style:normal;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px 10px;font-size:15px;direction:auto;unicode-bidi:plaintext}
+[hidden]{display:none!important}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.ov h1{margin-bottom:8px}.ov p{max-width:20em;color:var(--sub)}
+#fake{width:220px;height:58px;border-radius:29px;background:var(--card);border:2px solid var(--edge);color:var(--ink);font-weight:600;font-size:18px;margin:44px 0;direction:ltr}
+.ov .main{margin:0}#q .main{margin:28px 0 6px}
+</style><body>
+<section class="hero"><svg viewBox="0 0 250 190" aria-hidden="true">
+<defs><clipPath id="c"><path d="M43 190V28a22 22 0 0 1 22-22h120a22 22 0 0 1 22 22v162z"/></clipPath></defs>
+<g clip-path="url(#c)"><path d="M43 0h164v190H43z" fill="var(--phone)"/><rect x="60" y="26" width="130" height="16" rx="8" fill="var(--bar)"/>
+<rect x="60" y="52" width="130" height="52" rx="10" fill="var(--soft)"/><path d="M66 98l28-28 20 18 16-13 30 23z" fill="var(--bar)"/><circle cx="168" cy="67" r="7" fill="var(--bar)"/>
+<rect x="60" y="122" width="130" height="38" rx="19" fill="var(--phone)" stroke="var(--edge)" stroke-width="2.5"/><text x="125" y="146.500" text-anchor="middle" direction="ltr" font-size="15" font-weight="600" fill="var(--ink)">Take control</text>
+<g id="cap"><rect x="54" y="116" width="142" height="50" rx="16" fill="var(--blue)"/><g transform="translate(115 127)"><path d="M4 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="var(--on)" stroke-width="3"/><rect width="20" height="16" y="11" rx="4" fill="var(--on)"/><circle cx="10" cy="19" r="2.600" fill="var(--blue)"/></g></g></g>
+<path d="M43 190V28a22 22 0 0 1 22-22h120a22 22 0 0 1 22 22v162" fill="none" stroke="var(--edge)" stroke-width="4"/>
+<circle id="hand" cx="190" cy="163" r="12" fill="none" stroke="var(--blue)" stroke-width="4"/></svg>
+<h1 id="h"></h1><p id="s"></p><button class="main" id="go"></button></section>
+<main>
+<div id="off"><h2>איך מפעילים</h2><div class="card">
+<div class="row"><div class="n">1</div><div><b>לחץ על "הפעלת השומר"</b><span>ייפתח מסך הנגישות של הטלפון.</span></div></div>
+<div class="row"><div class="n">2</div><div><b>היכנס ל"אפליקציות מותקנות", ואז ל"שומר הדפדפן"</b><span>הפעל את המתג ואשר.</span></div></div>
+<div class="row"><div class="n">3</div><div><b>הטלפון כתב שההגדרה מוגבלת?</b><span>בפרטי האפליקציה לחץ על שלוש הנקודות למעלה, אשר הגדרות מוגבלות, וחזור לשלב 1.</span><button class="link" id="inf">פתיחת פרטי האפליקציה</button></div></div></div></div>
+<div id="onb"><h2>נעילה</h2><div class="card"><div class="row"><div style="flex:1"><b id="kh"></b><span id="ks"></span><div id="clock" dir="ltr"></div><button class="link" id="k1"></button></div></div></div>
+<h2>חסימות</h2><div class="card"><div class="nums"><div><strong id="td"></strong><span>היום</span></div><div><strong id="tt"></strong><span>בסך הכול</span></div></div><div id="last"></div></div>
+<h2>הכפתור עדיין נלחץ ב-Claude?</h2><div class="card"><div class="row"><div><b id="dh"></b><span id="ds"></span><div class="chips" id="ch"></div><button class="link" id="dg"></button> <button class="link" id="cp">העתקת הרשימה</button></div></div></div></div>
+</main>
+<div id="q" class="ov" hidden><h1 id="qh"></h1><p id="qp"></p><button class="main" id="qy">נעילה</button><button class="link" id="qn">לא עכשיו</button></div>
+<div id="t" class="ov" hidden><h1 id="th"></h1><p id="tp"></p><button id="fake">Take control</button><button class="main" id="x">סגירה</button></div>
+<script>
+const $=i=>document.getElementById(i),A=window.App;let S={},t0=0,hit=false;
+function set(e,v){if(e.textContent!==v)e.textContent=v}
+function draw(){S=JSON.parse(A.state());const b=document.body,on=S.on;document.documentElement.classList.toggle('dark',S.dark);b.classList.toggle('on',on);
+set($('h'),on?'השומר פועל':'השומר כבוי');set($('s'),on?'הכפתור Take control חסום באפליקציה של Claude.':'הכפתור Take control עדיין פתוח ללחיצה.');set($('go'),on?'בדיקת החסימה':'הפעלת השומר');
+$('off').hidden=on;$('onb').hidden=!on;set($('td'),''+S.today);set($('tt'),''+S.total);set($('last'),S.last?'החסימה האחרונה: '+S.last:'עוד לא נחסם דבר ב-Claude.');
+const k=S.lock,w=S.wait,can=S.total>0;set($('kh'),['השומר לא נעול',S.full?'השומר נעול':'השומר בנעילת ניסיון','ביקשת פתיחה','השומר פתוח לכיבוי'][k]);
+set($('ks'),[can?(S.passed?'הניסיון עבר. עכשיו אפשר לנעול ליום.':'הנעילה הראשונה היא ניסיון של 10 דקות בלבד.'):'אפשר יהיה לנעול אחרי שהשומר יחסום פעם אחת את הכפתור ב-Claude.',S.full?'כדי לכבות אותו צריך לבקש פתיחה ולחכות יום.':'כדי לכבות אותו צריך לבקש פתיחה ולחכות 10 דקות.','השומר ממשיך לחסום. הזמן שנשאר:',S.full?'הוא יינעל שוב לבד בעוד:':'הניסיון הצליח. הנעילה תסתיים לבד בעוד:'][k]);
+$('clock').hidden=k<2;set($('clock'),Math.floor(w/60)+':'+String(w%60).padStart(2,'0'));
+set($('k1'),[S.passed?'נעילה ליום':'נעילת ניסיון','בקשת פתיחה','ביטול הבקשה',S.full?'נעילה עכשיו':'נעילה ליום'][k]);$('k1').hidden=!k&&!can;
+set($('qh'),S.passed?'לנעול ליום?':'להתחיל נעילת ניסיון?');set($('qp'),S.passed?'מרגע הנעילה אי אפשר לכבות או להסיר את השומר מיד. מבקשים פתיחה, ומחכים 24 שעות שבהן הטלפון דולק.':'השומר יינעל. נסה לכבות אותו מההגדרות, ואז בקש פתיחה וחכה 10 דקות. רק אחרי שזה יעבוד אפשר יהיה לנעול ליום.');
+const n=S.diag.length;set($('dh'),S.left?'מקליט שמות כפתורים, עוד '+S.left+' שניות':n?'נמצאו '+n+' שמות':'אפשר לבדוק איך הכפתור נקרא אצלך');
+set($('ds'),n&&!S.left?'השמות נשארים בטלפון עד שתעתיק אותם. ייתכן שיש ביניהם גם שמות של שיחות, אז עבור עליהם לפני שתשלח.':'השומר יפתח את Claude ל-90 שניות וירשום את שמות הכפתורים. פתח שם את תצוגת הדפדפן וחזור לכאן.');
+set($('dg'),n?'בדיקה מחדש':'התחלת הבדיקה');$('dg').hidden=!!S.left;$('cp').hidden=!n;
+if($('ch').childElementCount!==n){$('ch').textContent='';S.diag.forEach(x=>{const i=document.createElement('i');i.textContent=x;$('ch').append(i)})}
+if(!$('t').hidden){const late=Date.now()-t0>4000;set($('th'),hit?'הכפתור לא נחסם':S.covered?'החסימה עובדת':late?'הכפתור לא זוהה':'בודק...');
+set($('tp'),hit?'הלחיצה עברה. כתוב ל-Claude שהבדיקה נכשלה.':S.covered?'הכפתור מכוסה. נסה ללחוץ עליו: לא אמור לקרות כלום.':late?'כבה והפעל את השומר במסך הנגישות, ונסה שוב.':'השומר אמור לכסות את הכפתור תוך רגע.')}}
+window.closeTest=()=>{$('q').hidden=true;$('t').hidden=true;A.test(false)};
+$('go').onclick=()=>{if(!S.on)return A.access();hit=false;t0=Date.now();A.test(true);$('t').hidden=false;draw()};
+$('k1').onclick=()=>{if(S.lock===1)A.ask();else if(S.lock===0||S.lock===3&&!S.full){$('q').hidden=false;return}else A.lock();draw()};$('qy').onclick=()=>{A.lock();$('q').hidden=true;draw()};$('qn').onclick=()=>{$('q').hidden=true};
+$('fake').onclick=()=>{hit=true;draw()};$('x').onclick=closeTest;$('inf').onclick=()=>A.info();$('dg').onclick=()=>A.diag();$('cp').onclick=()=>{A.copy(S.diag.join('\n'));$('cp').textContent='הועתק'};
+draw();setInterval(draw,500);
+</script></body></html>

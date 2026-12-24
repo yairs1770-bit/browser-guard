@@ -1,0 +1,41 @@
+package il.shomer.app;
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+/** Counters on the phone, plus the state shared by the screen and the service. */
+final class Store {
+    static volatile boolean serviceOn, testOpen, testCovered;
+    static volatile long diagUntil;
+    static final LinkedHashSet<String> diag = new LinkedHashSet<String>();
+    private Store() {}
+    private static SharedPreferences p(Context c) { return c.getSharedPreferences("guard", Context.MODE_PRIVATE); }
+    private static String day() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
+    static void blocked(Context c) {
+        SharedPreferences s = p(c);
+        int today = day().equals(s.getString("day", "")) ? s.getInt("today", 0) : 0;
+        s.edit().putString("day", day()).putInt("today", today + 1).putInt("total", s.getInt("total", 0) + 1)
+            .putString("last", new SimpleDateFormat("d.M, HH:mm", Locale.US).format(new Date())).apply();
+    }
+    static int today(Context c) { return day().equals(p(c).getString("day", "")) ? p(c).getInt("today", 0) : 0; }
+    static int total(Context c) { return p(c).getInt("total", 0); }
+    static String last(Context c) { return p(c).getString("last", ""); }
+    static final int LOCK = 1, ASK = 2;
+    /** Reads the lock, moves its clock forward and, if asked, changes it. */
+    static synchronized Lock lock(Context c, int act) {
+        Lock l = Lock.parse(p(c).getString("lock", ""));
+        l.tick(android.os.SystemClock.elapsedRealtime());
+        if (act == LOCK && total(c) > 0) l.lock();
+        if (act == ASK) l.ask();
+        p(c).edit().putString("lock", l.text()).apply();
+        return l;
+    }
+    static void note(CharSequence t) {
+        if (t == null) return;
+        String s = t.toString().trim();
+        if (s.length() == 0 || s.length() > 40) return;
+        synchronized (diag) { if (diag.size() < 80) diag.add(s); }
+    }
+}
