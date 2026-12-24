@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name">שומר הדפדפן</string>
-  <string name="guard_desc">חוסם את הכפתור Take control בדפדפן של Claude. כשהשומר נעול הוא סוגר גם את מסכי ההגדרות שאפשר לכבות בהם אותו. אין לו גישה לאינטרנט.</string>
+  <string name="guard_desc">סוגר את הדפדפן של Claude ברגע שהוא נפתח. כדי לזהות את החלון הוא שואל את הטלפון אם מותר לצלם אותו, ולא שומר שום צילום. כשהשומר נעול הוא סוגר גם את מסכי ההגדרות שאפשר לכבות בהם אותו. אין לו גישה לאינטרנט.</string>
   <color name="ic_bg">#1A73E8</color>
   <style name="App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/splash</item></style>
   <color name="splash">#F8FAFD</color>

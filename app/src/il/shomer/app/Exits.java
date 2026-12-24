@@ -3,7 +3,7 @@ import java.util.List;
 import java.util.Locale;
 /** Recognises the phone screens from which the guard could be switched off or removed. */
 final class Exits {
-    static final String NAME = "שומר הדפדפן", MARK = "חוסם את הכפתור take control";
+    static final String NAME = "שומר הדפדפן", MARK = "סוגר את הדפדפן של claude";
     private static final String[] DANGER = {"הסר", "הסרת", "הסרה", "להסיר", "מחק", "מחיקת", "עצירה", "עצור", "הפסק", "להפסיק", "כבה", "לכבות", "השבת", "נקה", "ניקוי",
         "uninstall", "force stop", "stop", "turn off", "disable", "clear data", "clear cache", "clear storage"};
     private Exits() {}

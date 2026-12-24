@@ -9,7 +9,7 @@ l.tick(5*H);l.lock();t("locked",l.holds());l.ask();l=Lock.parse(l.text());l.tick
 l.tick(H/2);t("reboot counts uptime only",l.holds()&&l.left==H/2);l.tick(H+1);t("open",l.mode==3&&!l.holds());l.tick(2*H+2);t("relocks",l.mode==1);
 l.ask();l.lock();t("cancel",l.mode==1);l.ask();l.tick(l.last+90*H);t("long gap relocks",l.mode==1);
 String s="com.android.settings",N="שומר הדפדפן";
-t("service page",x("com.samsung.accessibility",30,N,"מופעל","חוסם את הכפתור Take control בדפדפן של Claude."));
+t("service page",x("com.samsung.accessibility",30,N,"מופעל","סוגר את הדפדפן של Claude ברגע שהוא נפתח."));
 t("app info",x(s,60,N,"הסר התקנה","עצירה כפויה"));t("app info en",x(s,60,N,"Uninstall","Force stop"));
 t("stop dialog",x(s,9,"להפסיק את שומר הדפדפן?","ביטול"));t("uninstall",x("com.google.android.packageinstaller",9,N,"האם להסיר את האפליקציה הזאת?"));
 t("launcher dialog",x("com.sec.android.app.launcher",12,N,"להסיר את ההתקנה?"));t("home screen",!x("com.sec.android.app.launcher",90,N,"הסר התקנה"));

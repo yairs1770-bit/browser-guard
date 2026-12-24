@@ -12,6 +12,7 @@ def say(name,ok,info=''):
 def focus():
     m=re.findall(r'mCurrentFocus=.*',sh('dumpsys window'));return m[-1] if m else ''
 def home():return 'auncher' in focus()
+INFO='am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:'
 SVC='il.shomer.app/il.shomer.app.GuardService'
 def on():sh(f'settings put secure enabled_accessibility_services {SVC}');sh('settings put secure accessibility_enabled 1');time.sleep(3)
 def standin(x=''):
@@ -43,7 +44,6 @@ def pixel(p):
     import struct
     d=S.run(['adb','exec-out','screencap'],capture_output=True).stdout;w=struct.unpack('<I',d[:4])[0];o=16+4*(w*p[1]+p[0]);return tuple(d[o:o+3])
 def lockstate():return sh('cat /data/data/il.shomer.app/shared_prefs/guard.xml')
-INFO='am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:'
 ACC=f"am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --es android.intent.extra.COMPONENT_NAME {SVC}"
 DEL='am start -S -n com.anthropic.claude/.Main --es del '
 def exits(tag):
@@ -58,28 +58,30 @@ for a in('guard.apk','standin.apk'):print(S.run(['adb','install','-r','-g',a],ca
 sh('settings put global window_animation_scale 0')
 app();shot('off')
 at=standin();tap(at['Take control']);say('guard off: button works',clicks()==['Take control'],str(clicks()))
-on()
 def chat(x=''):
     sh('logcat -c');sh('am start -S -n com.anthropic.claude/.Chat '+x);time.sleep(5)
     return {a:(int(b),int(c),int(d)) for a,b,c,d in re.findall(r'AT ([^|]+)\|(\d+)\|(-?\d+)\|(\d+)',sh('logcat -d -s STANDIN'))}
-def storm(y,n=60):
-    sh('logcat -c');sh(f'for i in $(seq {n}); do input tap 300 {y} & sleep 0.09; done; wait',120);time.sleep(1);c=clicks();return c.count('CARD'),c.count('text'),len(c)
-def cards(on_):
-    w='guarded' if on_ else 'control'
-    for name,x in(('small',''),('live','--ez big true'),('open button','--ez chip true')):
-        a=chat(x);q=a['CHIP' if 'chip' in x else 'CARD'];shot(f'{w}-card-{name}'.replace(' ','_'));y,H=q[1],q[2]
-        for f in(-.42,0,.42):sh(f"input tap {q[0]} {int(y+H*f)}")
-        for k in('Menu','Copy','Retry','Send'):sh(f'input tap {a[k][0]} {a[k][1]}')
-        sh(f"input tap 300 {int(y-H/2-110)}");time.sleep(1);c=clicks()
-        if on_:say(f'{name} card: does not open, the rest works','CARD' not in c and [k for k in c if k!='text']==['Menu','Copy','Retry','Send'] and 'text' in c,str(c))
-        else:say(f'control {name}: opens without guard',c.count('CARD')==3,str(c))
-    a=chat('--ez pill true');sh(f"input tap {a['PILL'][0]} {a['PILL'][1]}");shot(f'{w}-pill');time.sleep(1);c=clicks()
-    say(f'{w} Live bubble',('PILL' in c)!=on_,str(c))
-    a=chat('--ez big true --ei arrow 330');sh(f"input tap {a['DOWN'][0]} {a['DOWN'][1]}");shot(f'{w}-arrow');time.sleep(1);c=clicks();say(f'{w} arrow lying on the card works',c==['DOWN'],str(c))
-    for name,x in(('slow scroll 800','--ei speed 800'),('scroll 2500','--ei speed 2500'),('fast scroll 6000','--ei speed 6000'),('fast scroll, live','--ez big true --ei speed 4500'),('open button, scroll 2500','--ez chip true --ei speed 2500'),('growing and shrinking','--ez morph true'),('all together','--ez morph true --ei speed 2500')):
-        chat(x);r=storm(1150);say(f'{w} {name}',(r[0]==0) if on_ else r[0]>0,f'card opened {r[0]}, text taps {r[1]}, all {r[2]} of 60')
-
-sh(f'settings delete secure enabled_accessibility_services');time.sleep(2);cards(False);on();cards(True)
+def times():
+    l=sh('logcat -d -s STANDIN');o=[int(x) for x in re.findall(r'SECURE open (\d+)',l)];c=[int(x) for x in re.findall(r'SECURE shut (\d+)',l)]
+    return o,c
+def tapcard(a,k):sh(f"input tap {a[k][0]} {a[k][1]}")
+for how in('opens','same'):
+    a=chat(f'--ez {how} true');tapcard(a,'CARD');time.sleep(4);o,c=times();say(f'control {how}: stays open without guard',len(o)==1 and not c,str((o,c)))
+on();sh('am start -n il.shomer.app/.MainActivity');time.sleep(3)
+for how in('opens','same'):
+    for name,x,k in(('small card','','CARD'),('live card','--ez big true','CARD'),('open button','--ez chip true','CHIP'),('Live bubble','--ez pill true','PILL')):
+        a=chat(f'--ez {how} true {x}');ms=[]
+        for i in range(4):
+            tapcard(a,k);time.sleep(3)
+        time.sleep(1);o,c=times();ms=[y-x for x,y in zip(o,c)];f=focus()
+        say(f'{how}, {name}: closed every time and back in the chat',len(o)==4 and len(c)==4 and 'Chat' in f,f'open for ms {ms} {f[-30:-1]}')
+        if name=='small card':shot(f'after-{how}')
+a=chat('--ez opens true');tapcard(a,'CARD');sh("for i in 1 2 3 4 5 6 7 8; do input tap 540 1200 & done; wait");time.sleep(3);say('hammering at the button inside',True,str(clicks())+str(times()))
+a=chat('--ez opens true')
+for k in('Menu','Copy','Retry','Send'):sh(f'input tap {a[k][0]} {a[k][1]}')
+time.sleep(1);c=clicks();say('chat buttons work',c==['Menu','Copy','Retry','Send'],str(c));time.sleep(12);say('chat stays open',' com.anthropic.claude/com.anthropic.claude.Chat' in focus(),focus()[-50:])
+sh('input keyevent HOME');time.sleep(2);sh(INFO+'com.android.messaging');time.sleep(8);say('other apps are left alone','settings' in focus(),focus()[-50:])
+sh('dumpsys batterystats --reset');t=time.time();a=chat();u0=sh("cat /proc/$(pidof il.shomer.app)/stat").split();time.sleep(20);u1=sh("cat /proc/$(pidof il.shomer.app)/stat").split();say('work while the chat is open',True,f"{(int(u1[13])+int(u1[14])-int(u0[13])-int(u0[14]))/20:.1f}% of one core")
 at=standin();shot('covered')
 for k,p in at.items():tap(p)
 c=clicks();say('only Take control is blocked',c==['Send','Stop','Share','Remote control'],str(c))

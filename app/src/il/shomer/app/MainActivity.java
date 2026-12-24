@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
                 JSONArray a = new JSONArray(), near = new JSONArray(), scr = new JSONArray();
                 synchronized (Store.diag) { for (String s : Store.screens) scr.put(s); for (String s : Store.diag) { a.put(s); if (Labels.related(s)) near.put(s); } }
                 Lock l = Store.lock(c, 0);
-                o.put("sdk", android.os.Build.VERSION.SDK_INT).put("screens", scr).put("near", near).put("saw", Store.sawClaude).put("nodes", Store.nodes).put("win", Store.windows);
+                o.put("sdk", android.os.Build.VERSION.SDK_INT).put("screens", scr).put("shot", Store.shot).put("near", near).put("saw", Store.sawClaude).put("nodes", Store.nodes).put("win", Store.windows);
                 o.put("lock", l.mode).put("full", l.full).put("passed", l.passed).put("wait", (l.left + 59999) / 60000);
                 o.put("on", Store.serviceOn).put("today", Store.today(c)).put("total", Store.total(c)).put("last", Store.last(c))
                  .put("dark", dark()).put("covered", Store.testCovered).put("left", Math.max(0, left / 1000)).put("diag", a);

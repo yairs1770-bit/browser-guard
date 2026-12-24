@@ -5,10 +5,17 @@ public class Chat extends Activity {
   final Handler h=new Handler(); ScrollView sv; LinearLayout card, chip; View pic; int st; TextView sub; boolean big; float d;
   int p(int v){return Math.round(v*d);}
   TextView t(String s,final String log){TextView v=new TextView(this);v.setText(s);v.setTextSize(17);v.setPadding(p(16),p(10),p(16),p(10));if(log!=null)on(v,log);return v;}
-  void on(View v,final String log){v.setOnClickListener(new View.OnClickListener(){public void onClick(View x){Log.i("STANDIN","CLICK "+log);}});}
+  boolean same,sec;
+  void on(View v,final String log){v.setOnClickListener(new View.OnClickListener(){public void onClick(View x){Log.i("STANDIN","CLICK "+log);
+    if(log.equals("CARD")||log.equals("PILL")){if(same)secure(true);else if(getIntent().getBooleanExtra("opens",false))startActivity(new Intent(Chat.this,Secure.class));}}});}
+  FrameLayout over;
+  /** The other way an app can do it: the browser is drawn inside the same window, which becomes uncapturable meanwhile. */
+  void secure(boolean on){sec=on;if(on){getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);over=new FrameLayout(this);over.setBackgroundColor(0xFF222222);over.setClickable(true);addContentView(over,new ViewGroup.LayoutParams(-1,-1));Log.i("STANDIN","SECURE open "+SystemClock.uptimeMillis());}
+    else{getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);((ViewGroup)over.getParent()).removeView(over);Log.i("STANDIN","SECURE shut "+SystemClock.uptimeMillis());}}
+  @Override public void onBackPressed(){if(sec)secure(false);else super.onBackPressed();}
   GradientDrawable bg(int c,int r){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(p(r));return g;}
   @Override protected void onCreate(Bundle b){super.onCreate(b);d=getResources().getDisplayMetrics().density;getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);build(getIntent());}
-  void build(Intent i){
+  void build(Intent i){same=i.getBooleanExtra("same",false);
     LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(Color.WHITE);root.setPadding(0,p(40),0,0);
     Button top=new Button(this);top.setText("Menu");on(top,"Menu");root.addView(top);
     FrameLayout f=new FrameLayout(this);root.addView(f,new LinearLayout.LayoutParams(-1,0,1));

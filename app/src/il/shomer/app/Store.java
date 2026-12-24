@@ -10,7 +10,7 @@ final class Store {
     static volatile boolean serviceOn, testOpen, testCovered;
     static volatile long diagUntil, sawClaude;
     static volatile int nodes;
-    static volatile String windows = "";
+    static volatile String windows = "", shot = "-";
     static final LinkedHashSet<String> diag = new LinkedHashSet<String>();
     static final LinkedHashSet<String> screens = new LinkedHashSet<String>();
     /** Which kinds of screens Claude opened and how much of each one can be read. Holds no text from them. */

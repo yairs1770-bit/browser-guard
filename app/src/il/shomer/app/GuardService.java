@@ -20,7 +20,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lays an invisible, touch-eating shield on the browser card in the Claude chat, and a visible cover on "Take control". */
+/** Closes Claude's browser window as soon as it opens. On phones where that cannot be done, shields the card that opens it. */
 public class GuardService extends AccessibilityService {
     private static final String CLAUDE = "com.anthropic.claude";
     private static final int MAX_NODES = 4000;
@@ -40,6 +40,14 @@ public class GuardService extends AccessibilityService {
     private final List<Cover> shields = new ArrayList<Cover>();
     private final List<int[]> holes = new ArrayList<int[]>();
     private int floor = Integer.MAX_VALUE;
+    // The browser window is the one Claude marks as not to be captured. Android says so when asked for a picture of it.
+    private static final int SECURE = 6;
+    private final List<Integer> claudeWindows = new ArrayList<Integer>();
+    private boolean asking, closes, looping;
+    private long nextAsk, lastClose;
+    private int closeTries;
+    private final Runnable watch = new Runnable() { public void run() { watch(); } };
+
     private boolean tracking;
     private final Runnable track = new Runnable() { public void run() { follow(); } };
 
@@ -65,6 +73,7 @@ public class GuardService extends AccessibilityService {
             String n = e.getClassName().toString();
             Store.screen("screen " + n.substring(n.lastIndexOf('.') + 1));
         }
+        if (e.getPackageName() != null && CLAUDE.contentEquals(e.getPackageName())) hurry(e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ? 0 : 450);
         boolean windows = e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED
                 || e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
         CharSequence p = e.getPackageName();
@@ -95,11 +104,13 @@ public class GuardService extends AccessibilityService {
         int bottom = Integer.MAX_VALUE;
         List<AccessibilityWindowInfo> ws = getWindows();
         List<AccessibilityNodeInfo> roots = new ArrayList<AccessibilityNodeInfo>();
+        claudeWindows.clear();
         for (AccessibilityWindowInfo w : ws) {
             if (w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) { Rect k = new Rect(); w.getBoundsInScreen(k); if (k.height() > dp(100)) bottom = Math.min(bottom, k.top); }
             if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
             AccessibilityNodeInfo r = w.getRoot();
             if (r != null) roots.add(r);
+            if (r == null ? claudeUp && w.isActive() : r.getPackageName() != null && CLAUDE.contentEquals(r.getPackageName())) claudeWindows.add(w.getId());
         }
         if (roots.isEmpty()) { AccessibilityNodeInfo r = getRootInActiveWindow(); if (r != null) roots.add(r); }
         if (SystemClock.elapsedRealtime() < Store.diagUntil) {
@@ -126,7 +137,9 @@ public class GuardService extends AccessibilityService {
         claudeUp = claude;
         inBrowser = claude && (!take.isEmpty() || !back.isEmpty());
         show(take, claude);
+        if (closes) found.clear();
         settle(found, taps, bottom);
+        if (!claudeWindows.isEmpty()) hurry(windowsNew() ? 0 : 1500);
         if (!back.isEmpty()) giveBack(back.get(0)); else backTries = 0;
     }
 
@@ -211,6 +224,61 @@ public class GuardService extends AccessibilityService {
         else performGlobalAction(GLOBAL_ACTION_BACK);
     }
 
+    private final List<Integer> known = new ArrayList<Integer>();
+    private boolean windowsNew() { boolean n = !known.containsAll(claudeWindows); known.clear(); known.addAll(claudeWindows); return n; }
+    /** Makes sure the next look at the window happens no later than this many milliseconds from now. */
+    private void hurry(long in) {
+        if (Build.VERSION.SDK_INT < 34) return;
+        long at = SystemClock.uptimeMillis() + in;
+        if (looping && nextAsk <= at) return;
+        looping = true; nextAsk = at; h.removeCallbacks(watch); h.postDelayed(watch, in);
+    }
+    private void watch() {
+        looping = false;
+        if (asking || claudeWindows.isEmpty()) return;
+        for (int id : new ArrayList<Integer>(claudeWindows)) ask(id);
+    }
+    /** Asks Android for a picture of the window only to learn whether it allows one. The picture itself is dropped unread. */
+    private void ask(int id) {
+        try {
+            Class<?> cb = Class.forName("android.accessibilityservice.AccessibilityService$TakeScreenshotCallback");
+            Object back = java.lang.reflect.Proxy.newProxyInstance(cb.getClassLoader(), new Class<?>[]{cb}, new java.lang.reflect.InvocationHandler() {
+                public Object invoke(Object p, java.lang.reflect.Method m, Object[] a) {
+                    String n = m.getName();
+                    if (n.equals("onSuccess")) { drop(a[0]); answer(0); return null; }
+                    if (n.equals("onFailure")) { answer((Integer) a[0]); return null; }
+                    if (n.equals("hashCode")) return System.identityHashCode(p);
+                    if (n.equals("equals")) return p == a[0];
+                    return n.equals("toString") ? "answer" : null;
+                }
+            });
+            java.util.concurrent.Executor ex = new java.util.concurrent.Executor() { public void execute(Runnable r) { h.post(r); } };
+            asking = true;
+            h.removeCallbacks(unstick); h.postDelayed(unstick, 2500);
+            AccessibilityService.class.getMethod("takeScreenshotOfWindow", int.class, java.util.concurrent.Executor.class, cb).invoke(this, id, ex, back);
+        } catch (Exception e) { asking = false; Store.shot = "none"; }
+    }
+    private final Runnable unstick = new Runnable() { public void run() { asking = false; if (!claudeWindows.isEmpty()) hurry(500); } };
+    private static void drop(Object result) {
+        try { Object b = result.getClass().getMethod("getHardwareBuffer").invoke(result); b.getClass().getMethod("close").invoke(b); } catch (Exception ignored) {}
+    }
+    private void answer(int code) {
+        asking = false; h.removeCallbacks(unstick);
+        if (code == 3) { hurry(340); return; } // asked too soon
+        Store.shot = "" + code;
+        if (code != 0 && code != SECURE) { hurry(1500); return; }
+        if (!closes) { closes = true; cards.clear(); trim(shields, 0); }
+        if (code == 0) { closeTries = 0; return; }
+        long now = SystemClock.uptimeMillis();
+        if (now - lastClose > 4000) {
+            closeTries = 0; Store.blocked(this);
+            android.widget.Toast.makeText(this, "הדפדפן של Claude חסום", android.widget.Toast.LENGTH_SHORT).show();
+        }
+        lastClose = now;
+        // Back closes the browser and returns to the chat. If it is still there after three, go to the home screen.
+        performGlobalAction(++closeTries <= 3 ? GLOBAL_ACTION_BACK : GLOBAL_ACTION_HOME);
+        hurry(420);
+    }
     private void look(AccessibilityNodeInfo n, List<Card> found, List<AccessibilityNodeInfo> taps) {
         if (n == null || ++seen > MAX_NODES) return;
         int k = Labels.card(n.getText());
