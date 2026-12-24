@@ -29,14 +29,16 @@ final class Store {
     static int today(Context c) { return day().equals(p(c).getString("day", "")) ? p(c).getInt("today", 0) : 0; }
     static int total(Context c) { return p(c).getInt("total", 0); }
     static String last(Context c) { return p(c).getString("last", ""); }
-    static final int LOCK = 1, ASK = 2;
+    static final int LOCK = 1, ASK = 2, SEE = 3;
     /** Reads the lock, moves its clock forward and, if asked, changes it. */
     static synchronized Lock lock(Context c, int act) {
         Lock l = Lock.parse(p(c).getString("lock", ""));
-        l.tick(android.os.SystemClock.elapsedRealtime());
+        l.tick(android.os.SystemClock.elapsedRealtime(), android.provider.Settings.Global.getInt(c.getContentResolver(), "boot_count", -1));
         if (act == LOCK && total(c) > 0) l.lock();
         if (act == ASK) l.ask();
-        p(c).edit().putString("lock", l.text()).apply();
+        if (act == SEE) l.see();
+        SharedPreferences.Editor e = p(c).edit().putString("lock", l.text());
+        if (act == LOCK || act == ASK) e.commit(); else e.apply(); // a request is on the disk before the screen confirms it
         return l;
     }
     static void note(CharSequence t) {

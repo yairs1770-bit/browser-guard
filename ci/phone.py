@@ -36,7 +36,7 @@ def press(t):
         sh('input swipe 540 1700 540 1100 300');time.sleep(1)
     return False
 def app():sh('am start -n il.shomer.app/.MainActivity');time.sleep(4)
-P={'go': (539, 1031), 'lock': (831, 1629), 'yes': (539, 1309), 'fake': (539, 1206), 'close': (539, 1476), 'ask': (815, 1629), 'day': (841, 1814), 'dayyes': (539, 1309)}
+P={'go': (539, 1031), 'lock': (831, 1629), 'yes': (539, 1309), 'fake': (539, 1206), 'close': (539, 1476), 'ask': (815, 1629), 'day': (841, 1814), 'dayyes': (539, 1342)}
 def back():
     for i in range(2):sh('input keyevent BACK');time.sleep(.5)
 def fresh():
@@ -133,11 +133,33 @@ if p:
     else:say('home screen menu route',False,'menu not read')
 else:say('icon in drawer',False)
 say('still installed','il.shomer.app' in sh('pm list packages'))
-app();fresh();tap(P['ask']);t0=time.time();say('open request','>2,' in lockstate());time.sleep(2);shot('waiting')
+app();fresh();tap(P['ask']);t0=time.time();say('open request','>2,' in lockstate());time.sleep(1);tap(P['ask']);time.sleep(1);shot('second-tap');say('a second tap does not cancel the wait','>2,' in lockstate());back();app();time.sleep(1);shot('waiting')
 time.sleep(max(0,480-(time.time()-t0)));sh(INFO+'il.shomer.app');time.sleep(4);say('8 minutes in: still held',home(),focus()[-60:])
 time.sleep(max(0,665-(time.time()-t0)));app();shot('opened');sh(INFO+'il.shomer.app');time.sleep(4);shot('info-open');say('after 10 minutes: settings page opens',not home(),focus()[-60:])
 
 fresh();tap(P['day']);shot('ask-day');tap(P['dayyes']);time.sleep(2);shot('day-locked');s=lockstate();say('day lock on',',1,1<' in s and '>1,' in s)
 sh(INFO+'il.shomer.app');time.sleep(4);say('day lock: settings page closed',home());fresh();tap(P['ask']);time.sleep(1);shot('day-waiting');m=re.search(r'>2,(\d+),',lockstate());say('day lock waits 24 hours',bool(m) and int(m.group(1))>86000000)
+# The day lock, with its clock moved instead of waiting a real day.
+PREF='/data/data/il.shomer.app/shared_prefs/guard.xml'
+def put(mode,left,ago=0,seen=0):
+    sh('input keyevent HOME');sh('am force-stop il.shomer.app');time.sleep(1)
+    up=int(float(sh('cat /proc/uptime').split()[0])*1000)-ago;b=sh('settings get global boot_count').strip()
+    sh(f"sed 's/<string name=.lock.>[^<]*</<string name=\\\"lock\\\">{mode},{left},{up},1,1,{seen},{b}</' {PREF} > /data/local/tmp/g; cat /data/local/tmp/g > {PREF}");on()
+def info():sh('input keyevent HOME');time.sleep(1);sh(INFO+'il.shomer.app');time.sleep(4);return not home()
+def lk():m=re.search(r'"lock">([^<]*)<',lockstate());return m.group(1) if m else ''
+put(2,100000);say('day wait, end near: still held',not info(),lk());time.sleep(110);say('day wait ends without opening the guard',info() and lk().startswith('3,'),lk());shot('day-opened')
+put(3,3600000,9*3600000);say('opened nine hours ago, unnoticed: still open',info() and lk().startswith('3,'),lk())
+fresh();time.sleep(2);shot('day-open-screen');say('the hour starts when he looks',lk().startswith('3,3') and lk().split(',')[5]=='1',lk())
+put(3,3600000,2*3600000,1);say('after the hour a day lock returns',not info() and lk().startswith('1,'),lk())
+back();sh('am start -n il.shomer.app/.MainActivity --ez plain true');time.sleep(3);shot('plain-screen');p=find(ui(),'בקשת פתיחה')
+if p:tap(p)
+time.sleep(1);shot('plain-asked');say('backup screen can ask to unlock',lk().startswith('2,8'),lk());back()
+put(2,300000);S.run(['adb','reboot']);time.sleep(15);S.run(['adb','wait-for-device'],timeout=240)
+for i in range(60):
+    if sh('getprop sys.boot_completed').strip()=='1':break
+    time.sleep(3)
+S.run(['adb','root']);time.sleep(5);sh('input keyevent 82');sh('wm dismiss-keyguard');time.sleep(12)
+a=lk();up=float(sh('cat /proc/uptime').split()[0]);say('real restart: the wait goes on by itself',a.startswith('2,') and int(a.split(',')[1])<300000,f'{a} up {up}')
+h=not info();say('real restart: still held',h,lk());time.sleep(max(0,int(a.split(',')[1])/1000 if a.startswith('2,') else 0)+20);say('real restart: opens on time',info() and lk().startswith('3,'),lk());shot('after-restart-open')
 sh('input keyevent HOME');o=S.run(['adb','uninstall','il.shomer.app'],capture_output=True,text=True).stdout;say('removable from a computer (known way out)','Success' in o)
 crash=sh('logcat -d -b crash');open('res/crash.txt','w').write(crash);say('no crash','il.shomer.app' not in crash)

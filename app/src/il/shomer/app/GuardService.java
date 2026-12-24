@@ -33,7 +33,12 @@ public class GuardService extends AccessibilityService {
     private int backTries, seen;
     private boolean holds;
     private long lastExit;
-    private final Runnable minute = new Runnable() { public void run() { holds = Store.lock(GuardService.this, 0).holds(); h.postDelayed(this, 60000); } };
+    private final Runnable minute = new Runnable() { public void run() {
+        Lock l = Store.lock(GuardService.this, 0);
+        if (holds && l.mode == Lock.OPEN) android.widget.Toast.makeText(GuardService.this, "שומר הדפדפן נפתח. אפשר לכבות או להסיר אותו.", android.widget.Toast.LENGTH_LONG).show();
+        holds = l.holds();
+        h.postDelayed(this, l.mode == Lock.WAITING ? Math.max(1000, Math.min(60000, l.left + 200)) : 60000);
+    } };
 
     private static final class Card { AccessibilityNodeInfo node; Rect at = new Rect(), area = new Rect(); boolean live, floats; int grow; long seen, moved; float speed; }
     private final List<Card> cards = new ArrayList<Card>();
@@ -202,7 +207,7 @@ public class GuardService extends AccessibilityService {
     }
     static volatile GuardService live;
     void look() { h.post(scan); }
-    void relock() { h.post(new Runnable() { public void run() { holds = Store.lock(GuardService.this, 0).holds(); } }); }
+    void relock() { h.post(new Runnable() { public void run() { h.removeCallbacks(minute); minute.run(); } }); }
     private void count(AccessibilityNodeInfo n, int[] m) {
         if (n == null || ++m[0] > 1500) return;
         if (n.getText() != null || n.getContentDescription() != null) m[1]++;

@@ -3,11 +3,16 @@ import java.util.*;
 public class L{static int bad;static void t(String n,boolean b){if(!b){bad++;System.out.println("FAIL "+n);}}
 static boolean x(String p,int n,String...a){return Exits.blocks(p,Arrays.asList(a),n);}
 public static void main(String[] z){final long H=3600000L,M=60000L;Lock y=Lock.parse("");y.tick(M);y.lock();t("first is trial",y.holds()&&!y.full);y.ask();y=Lock.parse(y.text());y.tick(6*M);t("trial 5 min holds",y.holds());
-y.tick(12*M);t("trial opens at 10",y.mode==3&&y.passed);Lock y2=Lock.parse(y.text());y2.tick(80*M);t("trial ends by itself",y2.mode==0);y2.lock();t("then a day",y2.full);y.lock();t("day from open",y.full);y.ask();t("24h",y.left==24*H);
+y.tick(12*M);t("trial opens at 10",y.mode==3&&y.passed);Lock y2=Lock.parse(y.text());y2.tick(80*M);t("unseen stays open",y2.mode==3);y2.see();y2.tick(139*M);t("a full hour once seen",y2.mode==3);y2.tick(141*M);t("trial ends by itself",y2.mode==0);y2.lock();t("then a day",y2.full);y.lock();t("day from open",y.full);y.ask();t("24h",y.left==24*H);
 Lock w=Lock.parse("2,600000,0");t("bad text is unlocked",w.mode==0);Lock l=Lock.parse("");l.passed=true;t("none",l.mode==0&&!l.holds());l.ask();t("ask needs lock",l.mode==0);
 l.tick(5*H);l.lock();t("locked",l.holds());l.ask();l=Lock.parse(l.text());l.tick(28*H);t("23h still holds",l.holds()&&l.left==H);
-l.tick(H/2);t("reboot counts uptime only",l.holds()&&l.left==H/2);l.tick(H+1);t("open",l.mode==3&&!l.holds());l.tick(2*H+2);t("relocks",l.mode==1);
-l.ask();l.lock();t("cancel",l.mode==1);l.ask();l.tick(l.last+90*H);t("long gap relocks",l.mode==1);
+l.tick(H/2);t("reboot counts uptime only",l.holds()&&l.left==H/2);l.tick(H+1);t("open",l.mode==3&&!l.holds());l.tick(60*H);t("opened at night: still open",l.mode==3&&!l.holds());l.see();l=Lock.parse(l.text());l.tick(60*H+59*M);l.see();t("seeing twice does not extend",l.mode==3&&l.left==M);l.tick(61*H+1);t("relocks",l.mode==1);
+l.ask();l.lock();t("cancel",l.mode==1);l.ask();l.tick(l.last+90*H);t("long gap opens",l.mode==3);
+t("too long a wait is cut",Lock.parse("2,999999999999,0,1,1").left==24*H&&Lock.parse("2,999999999999,0,0,0").left==10*M);t("odd mode is unlocked",Lock.parse("7,5,0,1,1").mode==0);
+Lock o=Lock.parse("2,480000,1000,0,0");o.tick(1000+480001);t("wait begun in 0.8 goes on",o.mode==3);
+Random g=new Random(7);for(int full=0;full<2;full++)for(int k=0;k<20000;k++){long need=full==1?24*H:10*M,up=g.nextInt(90000000),on=0;int bt=5;Lock q=Lock.parse("1,0,"+up+","+full+","+full);q.tick(up,bt);q.ask();int n=0;
+while(q.mode==2&&n++<200000){long d=1+(long)(g.nextDouble()*(g.nextInt(4)==0?need/3:need/40));if(g.nextInt(12)==0){up=0;q=Lock.parse(q.text());long b=d;up=b;q.tick(up,++bt);on+=b;}else{up+=d;q.tick(up,bt);on+=d;if(g.nextInt(3)==0)q=Lock.parse(q.text());}if(q.mode==2&&on>=need||q.mode==3&&on<need){t("random run "+full+" "+k,false);break;}}
+if(q.mode!=3){t("never opened "+full+" "+k,false);break;}}
 String s="com.android.settings",N="שומר הדפדפן";
 t("service page",x("com.samsung.accessibility",30,N,"מופעל","סוגר את הדפדפן של Claude ברגע שהוא נפתח."));
 t("app info",x(s,60,N,"הסר התקנה","עצירה כפויה"));t("app info en",x(s,60,N,"Uninstall","Force stop"));

@@ -28,13 +28,13 @@ h2{font-size:20px;font-weight:800;margin:0 2px 10px}
 .nums{display:flex}.nums div{flex:1;padding:14px 4px;text-align:center}.nums div+div{border-inline-start:1px solid var(--line)}
 .nums strong{display:block;font-size:32px;line-height:1.2;font-weight:800;color:var(--deep)}.nums span{color:var(--sub);font-size:15px}
 #last{color:var(--sub);text-align:center;border-top:1px solid var(--line);padding:10px 0;font-size:15px}
-#clock{font-size:52px;line-height:1.2;font-weight:800;color:var(--deep);text-align:center;margin-top:8px}
+#eta{text-align:center}#clock{font-size:30px;line-height:1.25;font-weight:800;color:var(--deep);text-align:center;margin-top:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips i{font-style:normal;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px 10px;font-size:15px;direction:auto;unicode-bidi:plaintext}
 [hidden]{display:none!important}
 .ov{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
 .ov h1{margin-bottom:8px}.ov p{max-width:20em;color:var(--sub)}
 #fake{width:220px;height:58px;border-radius:29px;background:var(--card);border:2px solid var(--edge);color:var(--ink);font-weight:600;font-size:18px;margin:44px 0;direction:ltr}
-.ov .main{margin:0}#q .main{margin:28px 0 6px}
+.ov .main{margin:0}#q .main,#z .main{margin:28px 0 6px}
 </style><body>
 <section class="hero"><svg viewBox="0 0 250 190" aria-hidden="true">
 <defs><clipPath id="c"><path d="M43 190V28a22 22 0 0 1 22-22h120a22 22 0 0 1 22 22v162z"/></clipPath></defs>
@@ -50,23 +50,27 @@ h2{font-size:20px;font-weight:800;margin:0 2px 10px}
 <div class="row"><div class="n">1</div><div><b>לחץ על "הפעלת השומר"</b><span>ייפתח מסך הנגישות של הטלפון.</span></div></div>
 <div class="row"><div class="n">2</div><div><b>היכנס ל"אפליקציות מותקנות", ואז ל"שומר הדפדפן"</b><span>הפעל את המתג ואשר.</span></div></div>
 <div class="row"><div class="n">3</div><div><b>הטלפון כתב שההגדרה מוגבלת?</b><span>בפרטי האפליקציה לחץ על שלוש הנקודות למעלה, אשר הגדרות מוגבלות, וחזור לשלב 1.</span><button class="link" id="inf">פתיחת פרטי האפליקציה</button></div></div></div></div>
-<div id="onb"><h2>נעילה</h2><div class="card"><div class="row"><div style="flex:1"><b id="kh"></b><span id="ks"></span><div id="clock" dir="ltr"></div><button class="link" id="k1"></button></div></div></div>
+<div id="onb"><h2>נעילה</h2><div class="card"><div class="row"><div style="flex:1"><b id="kh"></b><span id="ks"></span><div id="clock"></div><span id="eta"></span><button class="link" id="k1"></button> <button class="link" id="k2">כיבוי או הסרה</button></div></div></div>
 <h2>פתיחות שנחסמו</h2><div class="card"><div class="nums"><div><strong id="td"></strong><span>היום</span></div><div><strong id="tt"></strong><span>בסך הכול</span></div></div><div id="last"></div></div>
 <h2>בדיקה: מה עוד מוגן מצילום</h2><div class="card"><div class="row"><div><b id="dh"></b><span id="ds"></span><div class="chips" id="ch"></div><button class="link" id="dg"></button> <button class="link" id="cp">העתקת הדוח</button></div></div></div></div>
 </main>
 <div id="q" class="ov" hidden><h1 id="qh"></h1><p id="qp"></p><button class="main" id="qy">נעילה</button><button class="link" id="qn">לא עכשיו</button></div>
+<div id="z" class="ov" hidden><h1>לבטל את הבקשה?</h1><p>הזמן שכבר חיכית יימחק, והשומר יישאר נעול. בפעם הבאה מחכים מההתחלה.</p><button class="main" id="zn">להמשיך לחכות</button><button class="link" id="zy">ביטול הבקשה</button></div>
 <div id="t" class="ov" hidden><h1 id="th"></h1><p id="tp"></p><button id="fake">Take control</button><button class="main" id="x">סגירה</button></div>
 <script>
 const $=i=>document.getElementById(i),A=window.App;let S={},t0=0,hit=false,done=false;
 function set(e,v){if(e.textContent!==v)e.textContent=v}
+function long(w){const H=Math.floor(w/3600),M=Math.floor(w%3600/60),s=w%60,h=H===1?'שעה':H===2?'שעתיים':H+' שעות',m=M===1?'דקה':M+' דקות',c=s===1?'שנייה':s+' שניות';
+return H?(M?h+' ו'+(M===1?'':'-')+m:h):M?(s?m+' ו'+(s===1?'':'-')+c:m):c}
+function when(w){const n=new Date(),d=new Date(+n+w*1000),x=Math.round((new Date(d).setHours(0,0,0,0)-new Date(n).setHours(0,0,0,0))/864e5);return(x?x===1?'מחר ':'':'היום ')+'בסביבות '+d.toLocaleTimeString('he',{hour:'2-digit',minute:'2-digit'})}
 function draw(){S=JSON.parse(A.state());const b=document.body,on=S.on;document.documentElement.classList.toggle('dark',S.dark);b.classList.toggle('on',on);
 set($('h'),on?'השומר פועל':'השומר כבוי');set($('s'),on?'הדפדפן של Claude נסגר ברגע שפותחים אותו.':'אפשר עדיין לפתוח את הדפדפן של Claude.');set($('go'),on?'בדיקת החסימה':'הפעלת השומר');
-$('off').hidden=on;$('onb').hidden=!on;set($('td'),''+S.today);set($('tt'),''+S.total);set($('last'),S.last?'החסימה האחרונה: '+S.last:'עוד לא נחסם דבר ב-Claude.');
+$('off').hidden=on;$('onb').hidden=!on&&!S.lock;set($('td'),''+S.today);set($('tt'),''+S.total);set($('last'),S.last?'החסימה האחרונה: '+S.last:'עוד לא נחסם דבר ב-Claude.');
 const k=S.lock,w=S.wait,can=S.total>0;set($('kh'),['השומר לא נעול',S.full?'השומר נעול':'השומר בנעילת ניסיון','ביקשת פתיחה','השומר פתוח לכיבוי'][k]);
-set($('ks'),[can?(S.passed?'הניסיון עבר. עכשיו אפשר לנעול ליום.':'הנעילה הראשונה היא ניסיון של 10 דקות בלבד.'):'אפשר יהיה לנעול אחרי שתפתח פעם אחת את הדפדפן ב-Claude, והשומר יסגור אותו.',S.full?'כדי לכבות אותו צריך לבקש פתיחה ולחכות יום.':'כדי לכבות אותו צריך לבקש פתיחה ולחכות 10 דקות.','השומר ממשיך לחסום. הזמן שנשאר:',S.full?'הוא יינעל שוב לבד בעוד:':'הניסיון הצליח. הנעילה תסתיים לבד בעוד:'][k]);
-$('clock').hidden=k<2;set($('clock'),Math.floor(w/60)+':'+String(w%60).padStart(2,'0'));
+set($('ks'),[can?(S.passed?'הניסיון עבר. עכשיו אפשר לנעול ליום.':'הנעילה הראשונה היא ניסיון של 10 דקות בלבד.'):'אפשר יהיה לנעול אחרי שתפתח פעם אחת את הדפדפן ב-Claude, והשומר יסגור אותו.',S.full?'כדי לכבות אותו צריך לבקש פתיחה ולחכות יום.':'כדי לכבות אותו צריך לבקש פתיחה ולחכות 10 דקות.','השומר ממשיך לחסום. הזמן נספר גם כשהמסך כבוי. נשארו:',S.full?'אפשר עכשיו לכבות או להסיר אותו. אם לא, הוא יינעל שוב בעוד:':'הניסיון הצליח, ואפשר לכבות או להסיר אותו. הנעילה תסתיים לבד בעוד:'][k]);
+$('clock').hidden=k<2;set($('clock'),long(w));$('eta').hidden=k!==2;set($('eta'),'ייפתח '+when(w)+', אם הטלפון יישאר דלוק.');$('k2').hidden=k===1||k===2;
 set($('k1'),[S.passed?'נעילה ליום':'נעילת ניסיון','בקשת פתיחה','ביטול הבקשה',S.full?'נעילה עכשיו':'נעילה ליום'][k]);$('k1').hidden=!k&&!can;
-set($('qh'),S.passed?'לנעול ליום?':'להתחיל נעילת ניסיון?');set($('qp'),S.passed?'מרגע הנעילה אי אפשר לכבות או להסיר את השומר מיד. מבקשים פתיחה, ומחכים 24 שעות שבהן הטלפון דולק.':'השומר יינעל. נסה לכבות אותו מההגדרות, ואז בקש פתיחה וחכה 10 דקות. רק אחרי שזה יעבוד אפשר יהיה לנעול ליום.');
+set($('qh'),S.passed?'לנעול ליום?':'להתחיל נעילת ניסיון?');set($('qp'),S.passed?'מרגע הנעילה אי אפשר לכבות או להסיר את השומר מיד. מבקשים פתיחה, ומחכים 24 שעות שבהן הטלפון דולק. אחר כך הוא נשאר פתוח עד שתיכנס לכאן, ומאותו רגע יש לך שעה לכבות אותו.':'השומר יינעל. נסה לכבות אותו מההגדרות, ואז בקש פתיחה וחכה 10 דקות. רק אחרי שזה יעבוד אפשר יהיה לנעול ליום.');
 const n=S.near.length,D=S.left||S.diag.length||done||S.why;const T=Math.floor(S.left/60)+':'+String(S.left%60).padStart(2,'0'),O=S.sealed-S.sealedB;
 set($('dh'),S.left?'הסיור פועל, נשארו '+T:D?(!S.looks&&!S.why?'הסיור לא הצליח לבדוק':O?'נמצאו '+O+' מסכים מוגנים אחרים':'לא נמצאו מסכים מוגנים אחרים'):'סיור במסכים של Claude');
 set($('ds'),S.left?'עבור עכשיו בכל המסכים של Claude. כשמסך מוגן מצילום נפתח, תופיע הודעה.':D&&!S.looks&&!S.why?'לא נבדק אף מסך, ולכן אין תשובה. לוודא שהשומר פועל, ולנסות שוב.':D?'הדפדפן נפתח '+S.sealedB+' פעמים. במסכים מוגנים אחרים השומר לא נוגע. אפשר להעתיק את הדוח ולשלוח ל-Claude.':'השומר יפתח את Claude ל-5 דקות, ויגיד לך על כל מסך שאי אפשר לצלם. ככה תדע בוודאות אם יש עוד כאלה.');
@@ -74,9 +78,9 @@ set($('dg'),D?'סיור חדש':'התחלת הסיור');$('dg').hidden=!!S.left
 if($('ch').childElementCount!==n){$('ch').textContent='';S.near.forEach(x=>{const i=document.createElement('i');i.textContent=x;$('ch').append(i)})}
 if(!$('t').hidden){const late=Date.now()-t0>4000;set($('th'),hit?'הכפתור לא נחסם':S.covered?'החסימה עובדת':late?'הכפתור לא זוהה':'בודק...');
 set($('tp'),hit?'הלחיצה עברה. כתוב ל-Claude שהבדיקה נכשלה.':S.covered?'הכפתור מכוסה. נסה ללחוץ עליו: לא אמור לקרות כלום.':late?'כבה והפעל את השומר במסך הנגישות, ונסה שוב.':'השומר אמור לכסות את הכפתור תוך רגע.')}}
-window.closeTest=()=>{$('q').hidden=true;$('t').hidden=true;A.test(false)};
+window.closeTest=()=>{$('q').hidden=$('z').hidden=true;$('t').hidden=true;A.test(false)};
 $('go').onclick=()=>{if(!S.on)return A.access();hit=false;t0=Date.now();A.test(true);$('t').hidden=false;draw()};
-$('k1').onclick=()=>{if(S.lock===1)A.ask();else if(S.lock===0||S.lock===3&&!S.full){$('q').hidden=false;return}else A.lock();draw()};$('qy').onclick=()=>{A.lock();$('q').hidden=true;draw()};$('qn').onclick=()=>{$('q').hidden=true};
-$('fake').onclick=()=>{hit=true;draw()};$('x').onclick=closeTest;$('inf').onclick=()=>A.info();$('dg').onclick=()=>{done=true;A.diag()};$('cp').onclick=()=>{A.copy('שומר 0.8 | אנדרואיד '+S.sdk+' | חלון '+S.shot+' | בדיקות '+S.looks+' | מוגנים '+S.sealed+', מהם דפדפן '+S.sealedB+' | לא זוהה: '+(S.why||'-')+' | פועל: '+S.on+' | נקרא: '+(S.saw?new Date(S.saw).toLocaleTimeString('he'):'לא')+' | פריטים: '+S.nodes+' | '+S.win+' | כפתורים אחרים: '+(S.diag.length-S.near.length)+'\n'+S.near.concat(S.screens).join('\n'));$('cp').textContent='הועתק'};
+$('k1').onclick=()=>{if(S.lock===1)A.ask();else $(S.lock===2?'z':'q').hidden=false;draw()};$('k2').onclick=()=>A.info();$('zn').onclick=()=>{$('z').hidden=true};$('zy').onclick=()=>{if(S.lock===2)A.lock();$('z').hidden=true;draw()};$('qy').onclick=()=>{A.lock();$('q').hidden=true;draw()};$('qn').onclick=()=>{$('q').hidden=true};
+$('fake').onclick=()=>{hit=true;draw()};$('x').onclick=closeTest;$('inf').onclick=()=>A.info();$('dg').onclick=()=>{done=true;A.diag()};$('cp').onclick=()=>{A.copy('שומר 0.9 | אנדרואיד '+S.sdk+' | חלון '+S.shot+' | בדיקות '+S.looks+' | מוגנים '+S.sealed+', מהם דפדפן '+S.sealedB+' | לא זוהה: '+(S.why||'-')+' | פועל: '+S.on+' | נקרא: '+(S.saw?new Date(S.saw).toLocaleTimeString('he'):'לא')+' | פריטים: '+S.nodes+' | '+S.win+' | כפתורים אחרים: '+(S.diag.length-S.near.length)+'\n'+S.near.concat(S.screens).join('\n'));$('cp').textContent='הועתק'};
 draw();setInterval(draw,500);
 </script></body></html>

@@ -6,20 +6,29 @@ final class Lock {
     int mode; long left, last;
     /** full = a day's wait. passed = the ten-minute trial was once locked, asked and opened. */
     boolean full, passed;
+    /** The open hour starts only when the person sees that it is open, so it cannot pass unnoticed at night. */
+    boolean seen;
+    /** Which start of the phone the last count belongs to; -1 when not known. */
+    int boot = -1;
     static Lock parse(String s) {
         Lock l = new Lock();
-        try { String[] a = s.split(","); l.mode = Integer.parseInt(a[0]); l.left = Long.parseLong(a[1]); l.last = Long.parseLong(a[2]); l.full = a[3].equals("1"); l.passed = a[4].equals("1"); }
-        catch (RuntimeException e) { l.mode = NONE; l.left = 0; l.last = 0; l.full = l.passed = false; }
+        try { String[] a = s.split(","); l.mode = Integer.parseInt(a[0]); l.left = Long.parseLong(a[1]); l.last = Long.parseLong(a[2]); l.full = a[3].equals("1"); l.passed = a[4].equals("1"); l.seen = a.length > 5 && a[5].equals("1"); l.boot = a.length > 6 ? Integer.parseInt(a[6]) : -1; l.sane(); }
+        catch (RuntimeException e) { l.mode = NONE; l.left = 0; l.last = 0; l.full = l.passed = l.seen = false; l.boot = -1; }
         return l;
     }
-    String text() { return mode + "," + left + "," + last + "," + (full ? 1 : 0) + "," + (passed ? 1 : 0); }
+    String text() { return mode + "," + left + "," + last + "," + (full ? 1 : 0) + "," + (passed ? 1 : 0) + "," + (seen ? 1 : 0) + "," + boot; }
+    /** Whatever is written on the phone, nobody ever waits longer than the promised time. */
+    private void sane() { if (mode < NONE || mode > OPEN) mode = NONE; left = Math.min(left, mode == OPEN ? WINDOW : full ? DAY : TRIAL); }
     /** now = time since the phone started. A smaller value than before means it was restarted. */
-    void tick(long now) {
-        long d = now >= last ? now - last : now;
-        last = now;
-        if (mode == WAITING) { left -= d; if (left <= 0) { left += WINDOW; mode = OPEN; passed = true; if (left <= 0) end(); } }
-        else if (mode == OPEN) { left -= d; if (left <= 0) end(); }
+    void tick(long now) { tick(now, boot); }
+    void tick(long now, int start) {
+        boolean same = start < 0 || boot < 0 || start == boot;
+        long d = same && now >= last ? now - last : now;
+        last = now; boot = start;
+        if (mode == WAITING) { left -= d; if (left <= 0) { left = WINDOW; mode = OPEN; passed = true; seen = false; } }
+        else if (mode == OPEN && seen) { left -= d; if (left <= 0) end(); }
     }
+    void see() { if (mode == OPEN && !seen) { seen = true; left = WINDOW; } }
     private void relock() { mode = LOCKED; left = 0; }
     /** When the open hour ends a day lock returns; a trial simply stops. */
     private void end() { if (full) relock(); else { mode = NONE; left = 0; } }
