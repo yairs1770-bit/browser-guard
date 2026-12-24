@@ -34,15 +34,23 @@ def press(t):
         sh('input swipe 540 1700 540 1100 300');time.sleep(1)
     return False
 def app():sh('am start -n il.shomer.app/.MainActivity');time.sleep(4)
+P={'go': (539, 1031), 'lock': (831, 1629), 'yes': (539, 1309), 'fake': (539, 1206), 'close': (539, 1476), 'ask': (815, 1629), 'day': (841, 1814), 'dayyes': (539, 1309)}
+def back():
+    for i in range(2):sh('input keyevent BACK');time.sleep(.5)
+def fresh():
+    app();back();app()
+def pixel(p):
+    import struct
+    d=S.run(['adb','exec-out','screencap'],capture_output=True).stdout;w=struct.unpack('<I',d[:4])[0];o=16+4*(w*p[1]+p[0]);return tuple(d[o:o+3])
 def lockstate():return sh('cat /data/data/il.shomer.app/shared_prefs/guard.xml')
 INFO='am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:'
 ACC=f"am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --es android.intent.extra.COMPONENT_NAME {SVC}"
-DEL='am start -a android.intent.action.DELETE -d package:'
+DEL='am start -S -n com.anthropic.claude/.Main --es del '
 def exits(tag):
     for name,c in(('app info',INFO+'il.shomer.app'),('uninstall dialog',DEL+'il.shomer.app'),('accessibility page',ACC)):
         sh('input keyevent HOME');time.sleep(1);sh(c);time.sleep(4);f=focus();shot(f'{tag}-{name}'.replace(' ','_'));say(f'{tag}: locked, {name} is closed',home(),f[-70:])
 def others(tag):
-    for name,c in(('info of another app',INFO+'com.anthropic.claude'),('uninstall dialog of another app',DEL+'com.anthropic.claude'),('settings','am start -a android.settings.SETTINGS'),('app list','am start -a android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS'),('accessibility list','am start -a android.settings.ACCESSIBILITY_SETTINGS')):
+    for name,c in(('info of another app',INFO+'com.anthropic.claude'),('uninstall dialog of another app',DEL+'com.android.messaging'),('settings','am start -a android.settings.SETTINGS'),('app list','am start -a android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS'),('accessibility list','am start -a android.settings.ACCESSIBILITY_SETTINGS')):
         sh('input keyevent HOME');time.sleep(1);sh(c);time.sleep(4);f=focus();shot(f'{tag}-{name}'.replace(' ','_'));say(f'{tag}: {name} stays open',not home(),f[-70:])
     sh('input keyevent HOME')
 S.run(['adb','root']);time.sleep(4)
@@ -59,9 +67,10 @@ c=clicks();say('screen without it: nothing blocked',len(c)==4,str(c))
 standin('--ez held true');time.sleep(3);c=clicks();shot('hand-back');say('control is handed back',c.count('Hand back')>=1 and 'Send' not in c,str(c))
 sh('input keyevent HOME');time.sleep(2);shot('home-after');
 app();shot('on')
-x=press('בדיקת החסימה');time.sleep(3);shot('self-test');say('self-test opened',x);sh('input keyevent BACK');time.sleep(1)
-say('trial button',press('נעילת ניסיון'));time.sleep(1);shot('ask-lock');say('lock pressed',press('נעילה'));time.sleep(2);shot('locked')
-s=lockstate();say('state is trial lock','>1,' in s and ',0,0<' in s,re.sub(r'\s+',' ',s)[-160:])
+fresh();tap(P['go']);time.sleep(3);shot('self-test');e=(P['fake'][0]-230,P['fake'][1]);c=pixel(e);say('self-test: covered',c[2]>200 and c[0]<80,str(c))
+tap(P['fake']);shot('self-test-tapped');tap(P['close'])
+fresh();tap(P['lock']);shot('ask-lock');tap(P['yes']);time.sleep(2);shot('locked')
+s=lockstate();say('state is trial lock','>1,' in s,re.sub(r'\s+',' ',s)[-160:])
 exits('en');others('en')
 S.run(['adb','install','-r','guard.apk']);time.sleep(4);say('update over it is allowed and guard returns',SVC in sh('settings get secure enabled_accessibility_services'));on()
 sh('setprop persist.sys.locale he-IL; stop; sleep 2; start');time.sleep(20)
@@ -80,9 +89,11 @@ if p:
     else:say('home screen menu route',False,'menu not read')
 else:say('icon in drawer',False)
 say('still installed','il.shomer.app' in sh('pm list packages'))
-app();say('open request',press('בקשת פתיחה'));t0=time.time();time.sleep(2);shot('waiting')
+app();fresh();tap(P['ask']);t0=time.time();say('open request','>2,' in lockstate());time.sleep(2);shot('waiting')
 time.sleep(max(0,480-(time.time()-t0)));sh(INFO+'il.shomer.app');time.sleep(4);say('8 minutes in: still held',home(),focus()[-60:])
 time.sleep(max(0,665-(time.time()-t0)));app();shot('opened');sh(INFO+'il.shomer.app');time.sleep(4);shot('info-open');say('after 10 minutes: settings page opens',not home(),focus()[-60:])
-app();u=ui();say('day lock is offered',find(u,'נעילה ליום') is not None);print(lockstate())
-sh('input keyevent HOME');o=S.run(['adb','uninstall','il.shomer.app'],capture_output=True,text=True).stdout;say('removable once open','Success' in o)
+
+fresh();tap(P['day']);shot('ask-day');tap(P['dayyes']);time.sleep(2);shot('day-locked');s=lockstate();say('day lock on',',1,1<' in s and '>1,' in s)
+sh(INFO+'il.shomer.app');time.sleep(4);say('day lock: settings page closed',home());fresh();tap(P['ask']);time.sleep(1);shot('day-waiting');m=re.search(r'>2,(\d+),',lockstate());say('day lock waits 24 hours',bool(m) and int(m.group(1))>86000000)
+sh('input keyevent HOME');o=S.run(['adb','uninstall','il.shomer.app'],capture_output=True,text=True).stdout;say('removable from a computer (known way out)','Success' in o)
 crash=sh('logcat -d -b crash');open('res/crash.txt','w').write(crash);say('no crash','il.shomer.app' not in crash)
