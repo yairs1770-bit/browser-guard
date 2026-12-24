@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
         private void tell() { GuardService g = GuardService.live; if (g != null) g.relock(); }
         @JavascriptInterface public void access() { open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         @JavascriptInterface public void info() { open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
-        @JavascriptInterface public void test(boolean on) { Store.testCovered = false; Store.testOpen = on; }
+        @JavascriptInterface public void test(boolean on) { Store.testCovered = false; Store.testOpen = on; GuardService g = GuardService.live; if (on && g != null) g.look(); }
         @JavascriptInterface public void diag() {
             synchronized (Store.diag) { Store.diag.clear(); Store.screens.clear(); }
             Store.diagUntil = SystemClock.elapsedRealtime() + 90000;

@@ -74,6 +74,8 @@ sh('input keyevent HOME');time.sleep(2);shot('home-after');
 app();shot('on')
 fresh();tap(P['go']);time.sleep(3);shot('self-test');e=(P['fake'][0]-230,P['fake'][1]);c=pixel(e);say('self-test: covered',c[2]>200 and c[0]<80,str(c))
 tap(P['fake']);shot('self-test-tapped');tap(P['close'])
+for i in range(3):
+    fresh();tap(P['go']);time.sleep(3);c=pixel(e);say(f'self-test again {i+1}',c[2]>200 and c[0]<80,str(c));tap(P['close'])
 fresh();tap(P['lock']);shot('ask-lock');tap(P['yes']);time.sleep(2);shot('locked')
 if os.environ.get('QUICK'):
     crash=sh('logcat -d -b crash');say('no crash','il.shomer.app' not in crash,crash[:300]);sys.exit()

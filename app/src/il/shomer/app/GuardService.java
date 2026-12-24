@@ -28,7 +28,7 @@ public class GuardService extends AccessibilityService {
     private final Handler h = new Handler(Looper.getMainLooper());
     private final List<Cover> covers = new ArrayList<Cover>();
     private WindowManager wm;
-    private boolean queued, inBrowser;
+    private boolean queued, inBrowser, claudeUp;
     private long lastScan, lastBack;
     private int backTries, seen;
     private boolean holds;
@@ -37,7 +37,7 @@ public class GuardService extends AccessibilityService {
 
     private static final class Cover { TextView v; WindowManager.LayoutParams lp; Rect want = new Rect(); }
 
-    private final Runnable scan = new Runnable() { public void run() { queued = false; safeScan(); } };
+    private final Runnable scan = new Runnable() { public void run() { h.removeCallbacks(this); queued = false; safeScan(); } };
 
     @Override protected void onServiceConnected() {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
@@ -75,6 +75,7 @@ public class GuardService extends AccessibilityService {
         try { scanNow(); } catch (RuntimeException ignored) { /* the tree changed while we read it; the next pass repairs it */ }
         // While the browser panel is up, keep looking even if the app sends no events.
         if (!covers.isEmpty() || inBrowser || Store.testOpen) queue(POLL);
+        else if (claudeUp) queue(900); // some screens change without telling anyone
     }
 
     private void scanNow() {
@@ -109,6 +110,7 @@ public class GuardService extends AccessibilityService {
             if (c) { Store.sawClaude = System.currentTimeMillis(); Store.nodes = seen; }
         }
         while (take.size() > 2) take.remove(take.size() - 1); // there is one such button; never cover a whole screen
+        claudeUp = claude;
         inBrowser = claude && (!take.isEmpty() || !back.isEmpty());
         show(take, claude);
         if (!back.isEmpty()) giveBack(back.get(0)); else backTries = 0;
@@ -155,6 +157,7 @@ public class GuardService extends AccessibilityService {
         for (int i = 0, c = n.getChildCount(); i < c; i++) texts(n.getChild(i), t);
     }
     static volatile GuardService live;
+    void look() { h.post(scan); }
     void relock() { h.post(new Runnable() { public void run() { holds = Store.lock(GuardService.this, 0).holds(); } }); }
     private void count(AccessibilityNodeInfo n, int[] m) {
         if (n == null || ++m[0] > 1500) return;
