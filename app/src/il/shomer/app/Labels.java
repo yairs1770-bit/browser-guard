@@ -16,6 +16,21 @@ final class Labels {
         for (String w : BACK_WORDS) if (starts(s, w)) return HAND_BACK;
         return NONE;
     }
+    static final int CARD = 3, LIVE = 4;
+    private static final String SITE = "(https?://)?([\\p{L}\\p{N}-]+\\.)+[\\p{L}]{2,}(/\\S*)?\u2026?";
+    static boolean site(CharSequence t) { return t != null && t.length() < 90 && t.toString().trim().toLowerCase(Locale.ROOT).matches(SITE); }
+    /** The browser card in the chat: "Cloud browser" when it is small, "Live" while it is in use. */
+    static int card(CharSequence raw) {
+        if (raw == null || raw.length() < 2 || raw.length() > 120) return NONE;
+        String s = raw.toString().replaceAll("[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]", "").replaceAll("[\\s\\u00a0]+", " ").trim().toLowerCase(Locale.ROOT);
+        if (s.equals("live") || s.equals("בשידור חי")) return LIVE;
+        for (String w : new String[]{"cloud browser", "דפדפן ענן", "דפדפן בענן", "דפדפן הענן"}) {
+            if (s.equals(w)) return CARD;
+            if (s.endsWith(w) && site(s.substring(0, s.length() - w.length()).replaceAll("[ ,\u00b7\u2022]+$", ""))) return CARD;
+        }
+        if (s.endsWith("live") && site(s.substring(0, s.length() - 4).replaceAll("[ ,\u00b7\u2022]+$", ""))) return CARD;
+        return NONE;
+    }
     /** Nothing but the name itself. */
     static boolean exact(CharSequence raw) {
         String s = raw == null ? "" : raw.toString().replaceAll("[^\\p{L} ]", "").trim().toLowerCase(Locale.ROOT);

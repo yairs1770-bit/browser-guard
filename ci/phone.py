@@ -58,7 +58,27 @@ for a in('guard.apk','standin.apk'):print(S.run(['adb','install','-r','-g',a],ca
 sh('settings put global window_animation_scale 0')
 app();shot('off')
 at=standin();tap(at['Take control']);say('guard off: button works',clicks()==['Take control'],str(clicks()))
-on();at=standin();shot('covered')
+on();def chat(x=''):
+    sh('logcat -c');sh('am start -S -n com.anthropic.claude/.Chat '+x);time.sleep(5)
+    return {a:(int(b),int(c),int(d)) for a,b,c,d in re.findall(r'AT ([^|]+)\|(\d+)\|(-?\d+)\|(\d+)',sh('logcat -d -s STANDIN'))}
+def storm(y,n=60):
+    sh('logcat -c');sh(f'for i in $(seq {n}); do input tap 300 {y} & sleep 0.09; done; wait',120);time.sleep(1);c=clicks();return c.count('CARD'),c.count('text'),len(c)
+def cards(on_):
+    w='guarded' if on_ else 'control'
+    for name,x in(('small',''),('live','--ez big true')):
+        a=chat(x);shot(f'{w}-card-{name}');y,H=a['CARD'][1],a['CARD'][2]
+        for f in(-.42,0,.42):sh(f"input tap {a['CARD'][0]} {int(y+H*f)}")
+        for k in('Menu','Copy','Retry','Send'):sh(f'input tap {a[k][0]} {a[k][1]}')
+        sh(f"input tap 300 {int(y-H/2-110)}");time.sleep(1);c=clicks()
+        if on_:say(f'{name} card: does not open, the rest works','CARD' not in c and [k for k in c if k!='text']==['Menu','Copy','Retry','Send'] and 'text' in c,str(c))
+        else:say(f'control {name}: opens without guard',c.count('CARD')==3,str(c))
+    a=chat('--ez pill true');sh(f"input tap {a['PILL'][0]} {a['PILL'][1]}");shot(f'{w}-pill');time.sleep(1);c=clicks()
+    say(f'{w} Live bubble',('PILL' in c)!=on_,str(c))
+    a=chat('--ez big true --ei arrow 330');sh(f"input tap {a['DOWN'][0]} {a['DOWN'][1]}");shot(f'{w}-arrow');time.sleep(1);c=clicks();say(f'{w} arrow lying on the card works',c==['DOWN'],str(c))
+    for name,x in(('slow scroll 800','--ei speed 800'),('scroll 2500','--ei speed 2500'),('fast scroll 6000','--ei speed 6000'),('fast scroll, live','--ez big true --ei speed 4500'),('growing and shrinking','--ez morph true'),('all together','--ez morph true --ei speed 2500')):
+        chat(x);r=storm(1150);say(f'{w} {name}',(r[0]==0) if on_ else r[0]>0,f'card opened {r[0]}, text taps {r[1]}, all {r[2]} of 60')
+sh(f'settings delete secure enabled_accessibility_services');time.sleep(2);cards(False);on();cards(True)
+at=standin();shot('covered')
 for k,p in at.items():tap(p)
 c=clicks();say('only Take control is blocked',c==['Send','Stop','Share','Remote control'],str(c))
 at=standin('--ez plain true');shot('plain')
