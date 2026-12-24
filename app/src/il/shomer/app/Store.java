@@ -9,7 +9,7 @@ import java.util.Locale;
 final class Store {
     static volatile boolean serviceOn, testOpen, testCovered;
     static volatile long diagUntil, sawClaude;
-    static volatile int nodes, sealed, sealedBrowser;
+    static volatile int nodes, looks, sealed, sealedBrowser;
     static volatile String windows = "", shot = "-";
     static final LinkedHashSet<String> diag = new LinkedHashSet<String>();
     static final LinkedHashSet<String> screens = new LinkedHashSet<String>();

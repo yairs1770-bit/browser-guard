@@ -295,6 +295,7 @@ public class GuardService extends AccessibilityService {
         Store.shot = "" + code;
         if (code != 0 && code != SECURE) { hurry(1500); return; }
         if (!closes) { closes = true; cards.clear(); trim(shields, 0); }
+        if ((code == 0 || code == 6) && SystemClock.elapsedRealtime() < Store.diagUntil) Store.looks++;
         if (code == 0) { closeTries = 0; sealed = isBrowser = false; return; }
         long now = SystemClock.uptimeMillis();
         // Not every protected screen is the browser. It is, if the browser card was on screen just before,
