@@ -73,7 +73,7 @@ public class GuardService extends AccessibilityService {
             String n = e.getClassName().toString();
             Store.screen("screen " + n.substring(n.lastIndexOf('.') + 1));
         }
-        if (e.getPackageName() != null && CLAUDE.contentEquals(e.getPackageName())) hurry(e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ? 0 : 450);
+        if (e.getPackageName() != null && CLAUDE.contentEquals(e.getPackageName())) hurry(e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ? 0 : 150);
         boolean windows = e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED
                 || e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
         CharSequence p = e.getPackageName();
@@ -235,18 +235,30 @@ public class GuardService extends AccessibilityService {
     }
     private void watch() {
         looping = false;
-        if (asking || claudeWindows.isEmpty()) return;
-        for (int id : new ArrayList<Integer>(claudeWindows)) ask(id);
+        if (asking) return;
+        int id = front();
+        if (id >= 0) ask(id);
+    }
+    /** The Claude window the person is looking at right now, or -1. A window that is on its way out does not count. */
+    private int front() {
+        try {
+            for (AccessibilityWindowInfo w : getWindows()) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || !w.isActive()) continue;
+                AccessibilityNodeInfo r = w.getRoot();
+                if (r == null ? claudeUp : r.getPackageName() != null && CLAUDE.contentEquals(r.getPackageName())) return w.getId();
+            }
+        } catch (RuntimeException ignored) {}
+        return -1;
     }
     /** Asks Android for a picture of the window only to learn whether it allows one. The picture itself is dropped unread. */
-    private void ask(int id) {
+    private void ask(final int id) {
         try {
             Class<?> cb = Class.forName("android.accessibilityservice.AccessibilityService$TakeScreenshotCallback");
             Object back = java.lang.reflect.Proxy.newProxyInstance(cb.getClassLoader(), new Class<?>[]{cb}, new java.lang.reflect.InvocationHandler() {
                 public Object invoke(Object p, java.lang.reflect.Method m, Object[] a) {
                     String n = m.getName();
-                    if (n.equals("onSuccess")) { drop(a[0]); answer(0); return null; }
-                    if (n.equals("onFailure")) { answer((Integer) a[0]); return null; }
+                    if (n.equals("onSuccess")) { drop(a[0]); answer(id, 0); return null; }
+                    if (n.equals("onFailure")) { answer(id, (Integer) a[0]); return null; }
                     if (n.equals("hashCode")) return System.identityHashCode(p);
                     if (n.equals("equals")) return p == a[0];
                     return n.equals("toString") ? "answer" : null;
@@ -262,7 +274,7 @@ public class GuardService extends AccessibilityService {
     private static void drop(Object result) {
         try { Object b = result.getClass().getMethod("getHardwareBuffer").invoke(result); b.getClass().getMethod("close").invoke(b); } catch (Exception ignored) {}
     }
-    private void answer(int code) {
+    private void answer(int id, int code) {
         asking = false; h.removeCallbacks(unstick);
         if (code == 3) { hurry(340); return; } // asked too soon
         Store.shot = "" + code;
@@ -270,13 +282,16 @@ public class GuardService extends AccessibilityService {
         if (!closes) { closes = true; cards.clear(); trim(shields, 0); }
         if (code == 0) { closeTries = 0; return; }
         long now = SystemClock.uptimeMillis();
+        // One press at a time: only on the window that was asked about, and only after the last press had time to work.
+        if (front() != id) { hurry(200); return; }
+        if (now - lastClose < 900) { hurry(900 - (now - lastClose)); return; }
         if (now - lastClose > 4000) {
             closeTries = 0; Store.blocked(this);
             android.widget.Toast.makeText(this, "הדפדפן של Claude חסום", android.widget.Toast.LENGTH_SHORT).show();
         }
         lastClose = now;
-        // Back closes the browser and returns to the chat. If it is still there after three, go to the home screen.
-        performGlobalAction(++closeTries <= 3 ? GLOBAL_ACTION_BACK : GLOBAL_ACTION_HOME);
+        // Back closes the browser and returns to the chat. If it is still there after four, go to the home screen.
+        performGlobalAction(++closeTries <= 4 ? GLOBAL_ACTION_BACK : GLOBAL_ACTION_HOME);
         hurry(420);
     }
     private void look(AccessibilityNodeInfo n, List<Card> found, List<AccessibilityNodeInfo> taps) {
