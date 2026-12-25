@@ -36,7 +36,7 @@ def press(t):
         sh('input swipe 540 1700 540 1100 300');time.sleep(1)
     return False
 def app():sh('am start -n il.shomer.app/.MainActivity');time.sleep(4)
-P={'go': (539, 1031), 'lock': (831, 1629), 'yes': (539, 1309), 'fake': (539, 1206), 'close': (539, 1476), 'ask': (815, 1629), 'day': (841, 1696), 'dayyes': (539, 1342)}
+P={'go': (539, 1052), 'l1': (720, 1231), 'yestrial': (539, 1402), 'yesday': (539, 1507), 'cancel': (539, 1145)}
 def back():
     for i in range(2):sh('input keyevent BACK');time.sleep(.5)
 def fresh():
@@ -58,7 +58,13 @@ def others(tag):
         sh('input keyevent HOME');time.sleep(1);sh(c);time.sleep(4);f=focus();shot(f'{tag}-{name}'.replace(' ','_'));say(f'{tag}: {name} stays open',not home(),f[-70:])
     sh('input keyevent HOME')
 S.run(['adb','root']);time.sleep(4)
-for a in('guard.apk','standin.apk'):print(S.run(['adb','install','-r','-g',a],capture_output=True,text=True).stdout)
+for a in('old.apk','standin.apk'):print(S.run(['adb','install','-r','-g',a],capture_output=True,text=True).stdout)
+on();o=S.run(['adb','install','-r','-g','guard.apk'],capture_output=True,text=True);time.sleep(5);say('0.10 installs over 0.8 and the guard stays on','Success' in o.stdout and SVC in sh('settings get secure enabled_accessibility_services') and 'versionName=0.10' in sh('dumpsys package il.shomer.app'),(o.stdout+o.stderr)[:200])
+sh('settings delete secure enabled_accessibility_services');sh('settings put secure accessibility_enabled 0');time.sleep(2)
+sh('appops set com.anthropic.claude REQUEST_INSTALL_PACKAGES allow');S.run(['adb','push','guard.apk','/data/local/tmp/g.apk']);sh('mkdir -p /data/data/com.anthropic.claude/files; cat /data/local/tmp/g.apk > /data/data/com.anthropic.claude/files/g.apk; chmod 777 /data/data/com.anthropic.claude/files; chmod 666 /data/data/com.anthropic.claude/files/g.apk')
+def upd():sh('input keyevent HOME');time.sleep(1);sh('logcat -c');sh('am start -S -n com.anthropic.claude/.Upd')
+def stamp():return ''.join(re.findall(r'lastUpdateTime=.*',sh('dumpsys package il.shomer.app'))[:1])
+def ulog():return ' '.join(re.findall(r'UPD .*',sh('logcat -d -s STANDIN')))[:120]
 sh('settings put global window_animation_scale 0')
 app();shot('off')
 at=standin();tap(at['Take control']);say('guard off: button works',clicks()==['Take control'],str(clicks()))
@@ -113,11 +119,21 @@ else:
     standin('--ez held true');time.sleep(3);c=clicks();shot('hand-back');say('control is handed back',c.count('Hand back')>=1 and 'Send' not in c,str(c))
     sh('input keyevent HOME');time.sleep(2);shot('home-after');
     app();shot('on')
-    fresh();tap(P['go']);time.sleep(3);shot('self-test');e=(P['fake'][0]-230,P['fake'][1]);c=pixel(e);say('self-test: covered',c[2]>200 and c[0]<80,str(c))
-    tap(P['fake']);shot('self-test-tapped');tap(P['close'])
+fresh();shot('free');ok=press('אישור פעולה קבועה');time.sleep(3);shot('battery');p=find(ui(),'Allow') or find(ui(),'ALLOW')
+if p:tap(p)
+time.sleep(2);say('the phone will not put it to sleep',ok and 'il.shomer.app' in sh('dumpsys deviceidle whitelist'))
+app();time.sleep(1);shot('free-after');say('and that request is gone',find(ui(),'אישור פעולה קבועה') is None)
+a=stamp();upd();time.sleep(6);shot('update-unlocked');U=find(ui(),'Update') or find(ui(),'UPDATE');say('not locked: the update window stays','packageinstaller' in focus() and bool(U),focus()[-70:]+ulog())
+if U:tap(U)
+time.sleep(8);b=stamp();say('not locked: the update installs',a!=b,a+b);on()
+fresh();tap(P['l1']);shot('ask-trial');tap(P['yestrial']);time.sleep(2);shot('locked')
+upd();time.sleep(5);shot('update-locked');say('locked: the update window is closed',home(),focus()[-70:]+ulog())
+a=stamp()
+if U:
     for i in range(3):
-        fresh();tap(P['go']);time.sleep(3);c=pixel(e);say(f'self-test again {i+1}',c[2]>200 and c[0]<80,str(c));tap(P['close'])
-fresh();tap(P['lock']);shot('ask-lock');tap(P['yes']);time.sleep(2);shot('locked')
+        upd();sh(f'for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25; do input tap {U[0]} {U[1]}; done');time.sleep(3)
+    say('locked: fast tapping does not install it either',a==stamp() and home(),a+stamp()+ulog())
+sh('input keyevent HOME')
 if os.environ.get('QUICK'):
     crash=sh('logcat -d -b crash');say('no crash','il.shomer.app' not in crash,crash[:300]);sys.exit()
 s=lockstate();say('state is trial lock','>1,' in s,re.sub(r'\s+',' ',s)[-160:])
@@ -139,13 +155,14 @@ if p:
     if q:tap(q);time.sleep(3);shot('he-hold-icon-result');say('home screen menu route is closed',home(),focus()[-70:])
     else:say('home screen menu route',False,'menu not read')
 else:say('icon in drawer',False)
+upd();time.sleep(5);shot('he-update');say('he: locked, the update window is closed',home(),focus()[-70:])
 say('still installed','il.shomer.app' in sh('pm list packages'))
-app();fresh();tap(P['ask']);t0=time.time();say('open request','>2,' in lockstate());time.sleep(1);tap(P['ask']);time.sleep(1);shot('second-tap');say('a second tap does not cancel the wait','>2,' in lockstate());back();app();time.sleep(1);shot('waiting')
+app();fresh();tap(P['go']);t0=time.time();say('open request','>2,' in lockstate());time.sleep(1);tap(P['go']);time.sleep(.5);tap(P['cancel']);time.sleep(1);shot('second-tap');say('more taps do not cancel the wait','>2,' in lockstate());back();app();time.sleep(1);shot('waiting')
 time.sleep(max(0,480-(time.time()-t0)));say('8 minutes in: still held',not info() and home(),focus()[-60:])
 time.sleep(max(0,665-(time.time()-t0)));app();shot('opened');ok=info();shot('info-open');say('after 10 minutes: not locked any more',bool(re.search(r'>0,0,\d+,0,1,',lockstate())),lockstate()[-200:].replace('\n',' '));say('after 10 minutes: settings page opens',ok,focus()[-60:])
 
-fresh();tap(P['day']);shot('ask-day');tap(P['dayyes']);time.sleep(2);shot('day-locked');s=lockstate();say('day lock on',bool(re.search(r'>1,0,\d+,1,1,',s)))
-say('day lock: settings page closed',not info() and home());fresh();tap(P['ask']);time.sleep(1);shot('day-waiting');m=re.search(r'>2,(\d+),',lockstate());say('day lock waits 24 hours',bool(m) and int(m.group(1))>86000000)
+fresh();shot('unlocked');tap(P['go']);shot('ask-day');tap(P['yesday']);time.sleep(2);shot('day-locked');s=lockstate();say('day lock on',bool(re.search(r'>1,0,\d+,1,',s)))
+say('day lock: settings page closed',not info() and home());fresh();tap(P['go']);time.sleep(1);shot('day-waiting');m=re.search(r'>2,(\d+),',lockstate());say('day lock waits 24 hours',bool(m) and int(m.group(1))>86000000)
 # The day lock, with its clock moved instead of waiting a real day.
 PREF='/data/data/il.shomer.app/shared_prefs/guard.xml'
 def put(mode,left,ago=0,seen=0):
@@ -155,6 +172,7 @@ def put(mode,left,ago=0,seen=0):
 def lk():m=re.search(r'"lock">([^<]*)<',lockstate());return m.group(1) if m else ''
 put(2,100000);say('day wait, end near: still held',not info(),lk());time.sleep(110);say('day wait ends without opening the guard',info() and lk().startswith('3,'),lk());shot('day-opened')
 put(3,3600000,9*3600000);say('opened nine hours ago, unnoticed: still open',info() and lk().startswith('3,'),lk())
+upd();time.sleep(5);say('opened: the update window stays','packageinstaller' in focus(),focus()[-70:]);sh('input keyevent HOME')
 fresh();time.sleep(2);shot('day-open-screen');say('the hour starts when he looks',lk().startswith('3,3') and lk().split(',')[5]=='1',lk())
 put(3,3600000,2*3600000,1);say('after the hour a day lock returns',not info() and lk().startswith('1,'),lk())
 back();sh('am start -n il.shomer.app/.MainActivity --ez plain true');time.sleep(3);shot('plain-screen');p=find(ui(),'בקשת פתיחה')
@@ -167,5 +185,6 @@ for i in range(60):
 S.run(['adb','root']);time.sleep(5);sh('input keyevent 82');sh('wm dismiss-keyguard');time.sleep(12)
 a=lk();up=float(sh('cat /proc/uptime').split()[0]);say('real restart: the wait goes on by itself',a.startswith('2,') and int(a.split(',')[1])<300000,f'{a} up {up}')
 h=not info();say('real restart: still held',h,lk());time.sleep(max(0,int(a.split(',')[1])/1000 if a.startswith('2,') else 0)+20);say('real restart: opens on time',info() and lk().startswith('3,'),lk());shot('after-restart-open')
-sh('input keyevent HOME');o=S.run(['adb','uninstall','il.shomer.app'],capture_output=True,text=True).stdout;say('removable from a computer (known way out)','Success' in o)
+sh('input keyevent HOME');S.run(['adb','shell','pm clear il.shomer.app']);time.sleep(2);on();fresh();shot('fresh-install');tap(P['go']);shot('ask-day-first');tap((P['yesday'][0],P['yesday'][1]+95));time.sleep(2);say('fresh install: a day lock at once',lk().startswith('1,0,') and lk().split(',')[3]=='1',lk());shot('day-first')
+o=S.run(['adb','uninstall','il.shomer.app'],capture_output=True,text=True).stdout;say('removable from a computer (known way out)','Success' in o)
 crash=sh('logcat -d -b crash');open('res/crash.txt','w').write(crash);say('no crash','il.shomer.app' not in crash)

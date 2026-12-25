@@ -9,78 +9,91 @@
 :root{--bg:#F8FAFD;--hero:#D3E3FD;--card:#fff;--ink:#1F1F1F;--sub:#4F5662;--line:#DDE3EA;--blue:#1A73E8;--on:#fff;--soft:#E8F0FE;--deep:#0B3D91;--phone:#fff;--edge:#0B3D91;--bar:#C4D7F7}
 .dark{--bg:#111418;--hero:#1B2A41;--card:#1D2126;--ink:#E6E8EB;--sub:#B0B7C1;--line:#333A43;--blue:#8AB4F8;--on:#0B2A5B;--soft:#243349;--deep:#C6DAFC;--phone:#111418;--edge:#8AB4F8;--bar:#33476A}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{font:400 17px/1.5 As,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:32px}
+body{font:400 17px/1.5 As,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:28px}
 button{font:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
-.hero{background:var(--hero);border-radius:0 0 36px 36px;padding:20px 24px 28px;text-align:center}
-.hero svg{width:min(250px,66vw);display:block;margin:0 auto 14px}
-h1{font-size:34px;line-height:1.15;font-weight:800;color:var(--deep)}.hero p{color:var(--ink);margin:6px auto 20px;max-width:21em}
-.main{display:block;width:100%;max-width:380px;margin:auto;height:60px;border-radius:30px;background:var(--blue);color:var(--on);font-weight:800;font-size:20px}
+[hidden]{display:none!important}
+.hero{background:var(--hero);border-radius:0 0 36px 36px;padding:22px 24px 24px;text-align:center}
+.hero svg{width:min(210px,54vw);display:block;margin:0 auto 14px}
+h1{font-size:33px;line-height:1.15;font-weight:800;color:var(--deep);text-wrap:balance}
+.hero p{margin:8px auto 0;max-width:21em;text-wrap:pretty}
+#clock{font-size:31px;line-height:1.25;font-weight:800;color:var(--deep);margin-top:10px}
+#eta{color:var(--sub);font-size:16px}
+.main{display:block;width:100%;max-width:380px;margin:20px auto 0;min-height:60px;padding:8px 20px;border-radius:30px;background:var(--blue);color:var(--on);font-weight:800;font-size:20px}
 .main:active{filter:brightness(.92)}
-#cap{transition:transform .5s cubic-bezier(.2,.9,.3,1.15);transform:translateY(-104px)}.on #cap{transform:none}
-#hand{transition:opacity .2s}.on #hand{opacity:0}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.link{background:var(--card);color:var(--deep);font-weight:600;border-radius:24px;min-height:48px;padding:0 20px}
+.link:active{filter:brightness(.95)}
+#win{transition:transform .45s cubic-bezier(.4,0,.2,1)}.on #win{transform:translateY(150px)}
 main{max-width:560px;margin:auto;padding:24px 20px 0}
 h2{font-size:20px;font-weight:800;margin:0 2px 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px 18px;margin-bottom:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:4px 18px;margin-bottom:22px}
+.card .link{background:var(--soft);margin-top:10px}
 .row{display:flex;gap:14px;padding:16px 0}.row+.row{border-top:1px solid var(--line)}
 .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--deep);font-weight:800;display:grid;place-items:center}
 .row b{font-weight:800;display:block}.row span{color:var(--sub);display:block}
-.link{background:var(--soft);color:var(--deep);font-weight:600;border-radius:20px;height:44px;padding:0 18px;margin-top:10px}
-.nums{display:flex}.nums div{flex:1;padding:14px 4px;text-align:center}.nums div+div{border-inline-start:1px solid var(--line)}
+.nums{display:flex}.nums div{flex:1;padding:12px 4px;text-align:center}.nums div+div{border-inline-start:1px solid var(--line)}
 .nums strong{display:block;font-size:32px;line-height:1.2;font-weight:800;color:var(--deep)}.nums span{color:var(--sub);font-size:15px}
 #last{color:var(--sub);text-align:center;border-top:1px solid var(--line);padding:10px 0;font-size:15px}
-#eta{text-align:center}#clock{font-size:30px;line-height:1.25;font-weight:800;color:var(--deep);text-align:center;margin-top:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips i{font-style:normal;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px 10px;font-size:15px;direction:auto;unicode-bidi:plaintext}
-[hidden]{display:none!important}
-.ov{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
-.ov h1{margin-bottom:8px}.ov p{max-width:20em;color:var(--sub)}
-#fake{width:220px;height:58px;border-radius:29px;background:var(--card);border:2px solid var(--edge);color:var(--ink);font-weight:600;font-size:18px;margin:44px 0;direction:ltr}
-.ov .main{margin:0}#q .main,#z .main{margin:28px 0 6px}
+footer{text-align:center;color:var(--sub);font-size:15px}
+#cp{background:none;color:var(--deep);text-decoration:underline;text-underline-offset:4px;min-height:48px;padding:0 12px}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:5;overflow:auto;display:flex;flex-direction:column;padding:24px;text-align:center}
+.ov>div{margin:auto;width:100%;max-width:400px}
+.ov ul{list-style:none;padding:4px 18px;margin:22px 0 0;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:24px}
+.ov li{padding:14px 0}.ov li+li{border-top:1px solid var(--line)}
+.ov p{color:var(--sub);margin-top:12px}.ov .link{background:var(--soft);margin-top:12px}
 </style><body>
-<section class="hero"><svg viewBox="0 0 250 190" aria-hidden="true">
-<defs><clipPath id="c"><path d="M43 190V28a22 22 0 0 1 22-22h120a22 22 0 0 1 22 22v162z"/></clipPath></defs>
-<g clip-path="url(#c)"><path d="M43 0h164v190H43z" fill="var(--phone)"/><rect x="60" y="26" width="130" height="16" rx="8" fill="var(--bar)"/>
-<rect x="60" y="52" width="130" height="52" rx="10" fill="var(--soft)"/><path d="M66 98l28-28 20 18 16-13 30 23z" fill="var(--bar)"/><circle cx="168" cy="67" r="7" fill="var(--bar)"/>
-<rect x="60" y="122" width="130" height="38" rx="19" fill="var(--phone)" stroke="var(--edge)" stroke-width="2.5"/><text x="125" y="146.500" text-anchor="middle" direction="ltr" font-size="15" font-weight="600" fill="var(--ink)">Take control</text>
-<g id="cap"><rect x="54" y="116" width="142" height="50" rx="16" fill="var(--blue)"/><g transform="translate(115 127)"><path d="M4 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="var(--on)" stroke-width="3"/><rect width="20" height="16" y="11" rx="4" fill="var(--on)"/><circle cx="10" cy="19" r="2.600" fill="var(--blue)"/></g></g></g>
-<path d="M43 190V28a22 22 0 0 1 22-22h120a22 22 0 0 1 22 22v162" fill="none" stroke="var(--edge)" stroke-width="4"/>
-<circle id="hand" cx="190" cy="163" r="12" fill="none" stroke="var(--blue)" stroke-width="4"/></svg>
-<h1 id="h"></h1><p id="s"></p><button class="main" id="go"></button></section>
+<section class="hero"><svg viewBox="0 0 210 170" aria-hidden="true">
+<defs><clipPath id="c"><rect x="52" y="4" width="106" height="162" rx="18"/></clipPath></defs>
+<g clip-path="url(#c)"><path d="M52 4h106v162H52z" fill="var(--phone)"/>
+<rect x="64" y="22" width="52" height="9" rx="4.500" fill="var(--bar)"/><rect x="94" y="42" width="52" height="18" rx="9" fill="var(--soft)"/><rect x="64" y="72" width="76" height="9" rx="4.500" fill="var(--bar)"/><rect x="64" y="88" width="60" height="9" rx="4.500" fill="var(--bar)"/><rect x="64" y="104" width="70" height="9" rx="4.500" fill="var(--bar)"/><rect x="64" y="136" width="82" height="18" rx="9" fill="var(--soft)"/>
+<g id="win"><path d="M52 34h106v132H52z" fill="var(--soft)"/><path d="M52 34h106v24H52z" fill="var(--blue)"/><rect x="62" y="41" width="72" height="10" rx="5" fill="var(--on)"/><circle cx="146" cy="46" r="4" fill="var(--on)"/><path d="M52 150l32-38 22 24 18-18 34 34v14H52z" fill="var(--bar)"/><circle cx="130" cy="86" r="10" fill="var(--bar)"/></g></g>
+<rect x="52" y="4" width="106" height="162" rx="18" fill="none" stroke="var(--edge)" stroke-width="4"/>
+<circle cx="154" cy="128" r="31" fill="var(--hero)"/><circle cx="154" cy="128" r="25" fill="var(--blue)"/>
+<g fill="none" stroke="var(--on)" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"><g id="b0"><path d="M154 114v13M145 119a13 13 0 1 0 18 0"/></g><path id="b1" d="M143 129l8 8 15-17"/><g id="b2"><rect x="143" y="126" width="22" height="16" rx="3" fill="var(--on)" stroke="none"/><path id="sh" d="M147 126v-5a7 7 0 0 1 14 0v5"/></g></g></svg>
+<h1 id="h"></h1><p id="s"></p><div id="clock"></div><div id="eta"></div>
+<button class="main" id="go"></button><div class="links"><button class="link" id="l1"></button><button class="link" id="l2"></button></div></section>
 <main>
 <div id="off"><h2>איך מפעילים</h2><div class="card">
 <div class="row"><div class="n">1</div><div><b>לחץ על "הפעלת השומר"</b><span>ייפתח מסך הנגישות של הטלפון.</span></div></div>
 <div class="row"><div class="n">2</div><div><b>היכנס ל"אפליקציות מותקנות", ואז ל"שומר הדפדפן"</b><span>הפעל את המתג ואשר.</span></div></div>
-<div class="row"><div class="n">3</div><div><b>הטלפון כתב שההגדרה מוגבלת?</b><span>בפרטי האפליקציה לחץ על שלוש הנקודות למעלה, אשר הגדרות מוגבלות, וחזור לשלב 1.</span><button class="link" id="inf">פתיחת פרטי האפליקציה</button></div></div></div></div>
-<div id="onb"><h2>נעילה</h2><div class="card"><div class="row"><div style="flex:1"><b id="kh"></b><span id="ks"></span><div id="clock"></div><span id="eta"></span><button class="link" id="k1"></button> <button class="link" id="k2">כיבוי או הסרה</button></div></div></div>
-<h2>פתיחות שנחסמו</h2><div class="card"><div class="nums"><div><strong id="td"></strong><span>היום</span></div><div><strong id="tt"></strong><span>בסך הכול</span></div></div><div id="last"></div></div>
-<h2>בדיקה: מה עוד מוגן מצילום</h2><div class="card"><div class="row"><div><b id="dh"></b><span id="ds"></span><div class="chips" id="ch"></div><button class="link" id="dg"></button> <button class="link" id="cp">העתקת הדוח</button></div></div></div></div>
+<div class="row"><div class="n">3</div><div><b>הטלפון כתב "הגדרה מוגבלת"?</b><span>רק אחרי ההודעה הזאת: פתח את פרטי האפליקציה, לחץ על שלוש הנקודות למעלה ואשר הגדרות מוגבלות. אחר כך חזור לשלב 1.</span><button class="link" id="inf">פתיחת פרטי האפליקציה</button></div></div></div></div>
+<div id="aw" class="card"><div class="row"><div><b>שהטלפון לא יכבה את השומר</b><span>כדי לחסוך בסוללה, הטלפון עלול להרדים את השומר. צריך לאשר פעם אחת שהוא יפעל תמיד.</span><button class="link" id="ab">אישור פעולה קבועה</button></div></div></div>
+<div id="st"><h2>פתיחות שנחסמו</h2><div class="card"><div class="nums"><div><strong id="td"></strong><span>היום</span></div><div><strong id="tt"></strong><span>בסך הכול</span></div></div><div id="last"></div></div></div>
 </main>
-<div id="q" class="ov" hidden><h1 id="qh"></h1><p id="qp"></p><button class="main" id="qy">נעילה</button><button class="link" id="qn">לא עכשיו</button></div>
-<div id="z" class="ov" hidden><h1>לבטל את הבקשה?</h1><p>הזמן שכבר חיכית יימחק, והשומר יישאר נעול. בפעם הבאה מחכים מההתחלה.</p><button class="main" id="zn">להמשיך לחכות</button><button class="link" id="zy">ביטול הבקשה</button></div>
-<div id="t" class="ov" hidden><h1 id="th"></h1><p id="tp"></p><button id="fake">Take control</button><button class="main" id="x">סגירה</button></div>
+<footer><button id="cp">משהו לא עובד? העתקת דוח ל-Claude</button><div id="v"></div></footer>
+<div id="q" class="ov" hidden><div><h1 id="qh"></h1><p id="qw">השומר עוד לא חסם כאן אף פתיחה. כדאי לבדוק קודם שהוא באמת עובד.</p><ul id="ql"></ul><button class="main" id="qy"></button><button class="link" id="qn"></button></div></div>
 <script>
-const $=i=>document.getElementById(i),A=window.App;let S={},t0=0,hit=false,done=false;
-function set(e,v){if(e.textContent!==v)e.textContent=v}
+const $=i=>document.getElementById(i),A=window.App;let S={},M='',ask='';
+const set=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v},show=(i,b)=>{$(i).hidden=!b};
 function long(w){const H=Math.floor(w/3600),M=Math.floor(w%3600/60),s=w%60,h=H===1?'שעה':H===2?'שעתיים':H+' שעות',m=M===1?'דקה':M+' דקות',c=s===1?'שנייה':s+' שניות';
 return H?(M?h+' ו'+(M===1?'':'-')+m:h):M?(s?m+' ו'+(s===1?'':'-')+c:m):c}
 function when(w){const n=new Date(),d=new Date(+n+w*1000),x=Math.round((new Date(d).setHours(0,0,0,0)-new Date(n).setHours(0,0,0,0))/864e5);return(x?x===1?'מחר ':'':'היום ')+'בסביבות '+d.toLocaleTimeString('he',{hour:'2-digit',minute:'2-digit'})}
-function draw(){S=JSON.parse(A.state());const b=document.body,on=S.on;document.documentElement.classList.toggle('dark',S.dark);b.classList.toggle('on',on);
-set($('h'),on?'השומר פועל':'השומר כבוי');set($('s'),on?'הדפדפן של Claude נסגר ברגע שפותחים אותו.':'אפשר עדיין לפתוח את הדפדפן של Claude.');set($('go'),on?'בדיקת החסימה':'הפעלת השומר');
-$('off').hidden=on;$('onb').hidden=!on&&!S.lock;set($('td'),''+S.today);set($('tt'),''+S.total);set($('last'),S.last?'החסימה האחרונה: '+S.last:'עוד לא נחסם דבר ב-Claude.');
-const k=S.lock,w=S.wait,can=S.total>0;set($('kh'),['השומר לא נעול',S.full?'השומר נעול':'השומר בנעילת ניסיון','ביקשת פתיחה','השומר לא נעול'][k]);
-set($('ks'),[can?(S.passed?'הניסיון הצליח. אפשר לכבות או להסיר את השומר, ואפשר לנעול אותו ליום.':'הנעילה הראשונה היא ניסיון של 10 דקות בלבד.'):'אפשר יהיה לנעול אחרי שתפתח פעם אחת את הדפדפן ב-Claude, והשומר יסגור אותו.',S.full?'כדי לכבות אותו צריך לבקש פתיחה ולחכות יום.':'כדי לכבות אותו צריך לבקש פתיחה ולחכות 10 דקות.','השומר ממשיך לחסום. הזמן נספר גם כשהמסך כבוי. נשארו:','אפשר עכשיו לכבות או להסיר אותו. אם לא תעשה את זה, הוא יינעל שוב ליום בעוד:'][k]);
-$('clock').hidden=k<2;set($('clock'),long(w));$('eta').hidden=k!==2;set($('eta'),'ייפתח '+when(w)+', אם הטלפון יישאר דלוק.');$('k2').hidden=k===1||k===2;
-set($('k1'),[S.passed?'נעילה ליום':'נעילת ניסיון','בקשת פתיחה','ביטול הבקשה','נעילה עכשיו'][k]);$('k1').hidden=!k&&!can;
-set($('qh'),S.passed?'לנעול ליום?':'להתחיל נעילת ניסיון?');set($('qp'),S.passed?'מרגע הנעילה אי אפשר לכבות או להסיר את השומר מיד. מבקשים פתיחה, ומחכים 24 שעות שבהן הטלפון דולק. אחר כך הוא נשאר פתוח עד שתיכנס לכאן, ומאותו רגע יש לך שעה לכבות אותו.':'השומר יינעל. נסה לכבות אותו מההגדרות, ואז בקש פתיחה וחכה 10 דקות. רק אחרי שזה יעבוד אפשר יהיה לנעול ליום.');
-const n=S.near.length,D=S.left||S.diag.length||done||S.why;const T=Math.floor(S.left/60)+':'+String(S.left%60).padStart(2,'0'),O=S.sealed-S.sealedB;
-set($('dh'),S.left?'הסיור פועל, נשארו '+T:D?(!S.looks&&!S.why?'הסיור לא הצליח לבדוק':O?'נמצאו '+O+' מסכים מוגנים אחרים':'לא נמצאו מסכים מוגנים אחרים'):'סיור במסכים של Claude');
-set($('ds'),S.left?'עבור עכשיו בכל המסכים של Claude. כשמסך מוגן מצילום נפתח, תופיע הודעה.':D&&!S.looks&&!S.why?'לא נבדק אף מסך, ולכן אין תשובה. לוודא שהשומר פועל, ולנסות שוב.':D?'הדפדפן נפתח '+S.sealedB+' פעמים. במסכים מוגנים אחרים השומר לא נוגע. אפשר להעתיק את הדוח ולשלוח ל-Claude.':'השומר יפתח את Claude ל-5 דקות, ויגיד לך על כל מסך שאי אפשר לצלם. ככה תדע בוודאות אם יש עוד כאלה.');
-set($('dg'),D?'סיור חדש':'התחלת הסיור');$('dg').hidden=!!S.left;$('cp').hidden=!D||!!S.left;
-if($('ch').childElementCount!==n){$('ch').textContent='';S.near.forEach(x=>{const i=document.createElement('i');i.textContent=x;$('ch').append(i)})}
-if(!$('t').hidden){const late=Date.now()-t0>4000;set($('th'),hit?'הכפתור לא נחסם':S.covered?'החסימה עובדת':late?'הכפתור לא זוהה':'בודק...');
-set($('tp'),hit?'הלחיצה עברה. כתוב ל-Claude שהבדיקה נכשלה.':S.covered?'הכפתור מכוסה. נסה ללחוץ עליו: לא אמור לקרות כלום.':late?'כבה והפעל את השומר במסך הנגישות, ונסה שוב.':'השומר אמור לכסות את הכפתור תוך רגע.')}}
-window.closeTest=()=>{$('q').hidden=$('z').hidden=true;$('t').hidden=true;A.test(false)};
-$('go').onclick=()=>{if(!S.on)return A.access();hit=false;t0=Date.now();A.test(true);$('t').hidden=false;draw()};
-$('k1').onclick=()=>{if(S.lock===1)A.ask();else $(S.lock===2?'z':'q').hidden=false;draw()};$('k2').onclick=()=>A.info();$('zn').onclick=()=>{$('z').hidden=true};$('zy').onclick=()=>{if(S.lock===2)A.lock();$('z').hidden=true;draw()};$('qy').onclick=()=>{A.lock();$('q').hidden=true;draw()};$('qn').onclick=()=>{$('q').hidden=true};
-$('fake').onclick=()=>{hit=true;draw()};$('x').onclick=closeTest;$('inf').onclick=()=>A.info();$('dg').onclick=()=>{done=true;A.diag()};$('cp').onclick=()=>{A.copy('שומר 0.9 | אנדרואיד '+S.sdk+' | חלון '+S.shot+' | בדיקות '+S.looks+' | מוגנים '+S.sealed+', מהם דפדפן '+S.sealedB+' | לא זוהה: '+(S.why||'-')+' | פועל: '+S.on+' | נקרא: '+(S.saw?new Date(S.saw).toLocaleTimeString('he'):'לא')+' | פריטים: '+S.nodes+' | '+S.win+' | כפתורים אחרים: '+(S.diag.length-S.near.length)+'\n'+S.near.concat(S.screens).join('\n'));$('cp').textContent='הועתק'};
+// What the screen says and offers in each state: title, text, main button, two smaller buttons.
+const T={
+off:['השומר כבוי','אפשר עכשיו לפתוח את הדפדפן של Claude.','הפעלת השומר','',''],
+free:['השומר פועל','הדפדפן של Claude נסגר ברגע שפותחים אותו. השומר לא נעול.','נעילה ליום','ניסיון של 10 דקות','כיבוי או הסרה'],
+day:['השומר נעול','כדי לכבות, להסיר או לעדכן אותו צריך לבקש פתיחה ולחכות יום.','בקשת פתיחה','',''],
+trial:['השומר בניסיון','הוא נעול. כדי לכבות או להסיר אותו צריך לבקש פתיחה ולחכות 10 דקות.','בקשת פתיחה','',''],
+wait:['ביקשת פתיחה','השומר ממשיך לחסום. נשארו:','','ביטול הבקשה',''],
+open:['השומר לא נעול','אפשר עכשיו לכבות, להסיר או לעדכן אותו. אם לא, הוא יינעל שוב ליום בעוד:','כיבוי או הסרה','נעילה עכשיו','']};
+const Q={
+day:['לנעול ליום?',['אי אפשר יהיה לכבות, להסיר או לעדכן את השומר.','כדי לפתוח מבקשים פתיחה, ומחכים 24 שעות שבהן הטלפון דולק.','אם תהיה תקלה, אפשר להסיר אותו במצב בטוח של הטלפון.'],'נעילה ליום','לא עכשיו'],
+trial:['להתחיל ניסיון?',['השומר יינעל, ואפשר לבדוק שאי אפשר לכבות אותו.','כדי לפתוח מבקשים פתיחה ומחכים 10 דקות. אחר כך הוא נשאר לא נעול.'],'התחלת הניסיון','לא עכשיו'],
+cancel:['לבטל את הבקשה?',['הזמן שכבר חיכית יימחק.','השומר יישאר נעול, ובפעם הבאה מחכים מההתחלה.'],'להמשיך לחכות','ביטול הבקשה']};
+function draw(){S=JSON.parse(A.state());const w=S.wait;M=!S.on?'off':['free',S.full?'day':'trial','wait','open'][S.lock];
+document.documentElement.classList.toggle('dark',S.dark);document.body.classList.toggle('on',S.on);
+const t=T[M],timed=M==='wait'||M==='open';set('h',t[0]);set('s',t[1]);show('clock',timed);show('eta',M==='wait');if(timed)set('clock',long(w));if(M==='wait')set('eta','ייפתח '+when(w)+', אם הטלפון יישאר דלוק.');
+[['go',t[2]],['l1',M==='free'&&S.passed?'':t[3]],['l2',t[4]]].forEach(([i,x])=>{set(i,x);show(i,!!x)});
+$('b0').style.display=S.on?'none':'';$('b1').style.display=M==='free'?'':'none';$('b2').style.display=S.on&&M!=='free'?'':'none';$('sh').setAttribute('transform',M==='open'?'translate(0 -5) rotate(-24 161 126)':'');
+show('off',!S.on);show('st',S.on);show('aw',S.on&&!S.awake);
+set('td',''+S.today);set('tt',''+S.total);set('last',S.last?'החסימה האחרונה: '+S.last:'עוד לא נחסמה אף פתיחה.');set('v','גרסה '+S.version)}
+function question(k){ask=k;const q=Q[k];set('qh',q[0]);$('ql').replaceChildren(...q[1].map(x=>{const l=document.createElement('li');l.textContent=x;return l}));set('qy',q[2]);set('qn',q[3]);show('qw',k!=='cancel'&&!S.total);show('q',true)}
+window.shut=()=>{const was=!$('q').hidden;show('q',false);return was};
+$('go').onclick=()=>{({off:()=>A.access(),free:()=>question('day'),day:()=>A.ask(),trial:()=>A.ask(),open:()=>A.info()}[M]||(()=>{}))();draw()};
+$('l1').onclick=()=>question({free:'trial',wait:'cancel',open:'day'}[M]);$('l2').onclick=()=>A.info();
+$('qy').onclick=()=>{if(ask!=='cancel')A.lock(ask==='day');shut();draw()};
+$('qn').onclick=()=>{if(ask==='cancel'&&M==='wait')A.lock(true);shut();draw()};
+$('inf').onclick=()=>A.info();$('ab').onclick=()=>A.awake();
+$('cp').onclick=()=>{A.copy('שומר '+S.version+' | אנדרואיד '+S.sdk+' | פועל: '+S.on+' | נעילה: '+M+' | קבוע: '+S.awake+' | חלון '+S.shot+' | מוגנים '+S.sealed+', מהם דפדפן '+S.sealedB+' | לא זוהה: '+(S.why||'-')+' | נקרא: '+(S.saw?new Date(S.saw).toLocaleTimeString('he'):'לא')+' | פריטים: '+S.nodes+' | נחסמו: '+S.total);$('cp').textContent='הועתק. הדבק אותו בצ\'אט עם Claude'};
 draw();setInterval(draw,500);
 </script></body></html>

@@ -5,7 +5,4 @@ t("I’ve handed the browser back. The page may have changed.",0);t("מי שלו
 if(!java.util.Arrays.equals(k,new int[]{3,3,3,4,0,0,0,0,3,3,3,0,0})){bad++;System.out.println("FAIL card "+java.util.Arrays.toString(k));}
 for(String h:new String[]{"Open","Open, button","Open cloud browser","View cloud browser session","Cloud browser. Session ended","Live","● Live","Open browser","פתח דפדפן בענן"})if(!Labels.hint(h)){bad++;System.out.println("FAIL hint "+h);}for(String h:new String[]{"Used the browser (2 actions)","Send","Openly","Delivery","Ask Claude","Settings","Share"})if(Labels.hint(h)){bad++;System.out.println("FAIL nohint "+h);}
 if(!Labels.site("www.hebcal.com")||!Labels.site("he.wikipedia.org")||Labels.site("שלום לך.")||Labels.site("Live")){bad++;System.out.println("FAIL site");}
-java.util.List<int[]> no=new java.util.ArrayList<int[]>();int[] A={0,100,1000,1500};java.util.List<int[]> q=Shape.shield(new int[]{50,300,950,500},0,A,no);if(q.size()!=1||q.get(0)[1]!=300)bad++;
-no.add(new int[]{450,350,550,450});q=Shape.shield(new int[]{50,300,950,500},0,A,no);long ar=0;for(int[] z:q)ar+=(long)(z[2]-z[0])*(z[3]-z[1]);if(ar!=900L*200-100*100){bad++;System.out.println("FAIL hole "+ar);}
-if(!Shape.shield(new int[]{50,1600,950,1700},20,A,no).isEmpty())bad++;
 System.out.println(bad==0?"labels ok":"BAD");}}

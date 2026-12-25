@@ -49,12 +49,6 @@ final class Labels {
         for (String w : TAKE_WORDS) if (s.equals(w)) return true;
         return false;
     }
-    /** For the report: only labels that have to do with control, so no chat names are copied. */
-    static boolean related(String t) {
-        String s = t.toLowerCase(Locale.ROOT);
-        for (String w : new String[]{"control", "hand", "take", "browser", "שליט", "דפדפן", "החזר"}) if (s.contains(w)) return true;
-        return false;
-    }
     private static boolean starts(String s, String w) {
         return s.startsWith(w) && (s.length() == w.length() || !Character.isLetterOrDigit(s.charAt(w.length())));
     }

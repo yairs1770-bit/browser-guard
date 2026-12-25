@@ -32,7 +32,8 @@ final class Lock {
     private void relock() { mode = LOCKED; left = 0; }
     /** When the open hour ends the day lock returns. */
     private void end() { relock(); }
-    void lock() { if (mode == NONE || mode == OPEN) full = passed; relock(); }
+    /** day: a day's wait, otherwise the ten-minute trial. A lock that is already on keeps its kind. */
+    void lock(boolean day) { if (mode == NONE) full = day; relock(); }
     void ask() { if (mode == LOCKED) { mode = WAITING; left = full ? DAY : TRIAL; } }
     boolean holds() { return mode == LOCKED || mode == WAITING; }
 }

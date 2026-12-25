@@ -7,13 +7,10 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
-import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -56,7 +53,7 @@ public class MainActivity extends Activity {
             if (isFinishing()) return;
             Lock s = Store.lock(MainActivity.this, front ? Store.SEE : 0);
             long m = (s.left + 59999) / 60000;
-            plain.setText(s.mode == Lock.LOCKED ? "השומר נעול" : s.mode == Lock.WAITING ? "ביקשת פתיחה. נשארו " + m / 60 + " שעות ו-" + m % 60 + " דקות" : "השומר לא נעול. אפשר לכבות או להסיר אותו.");
+            plain.setText(s.mode == Lock.LOCKED ? "השומר נעול" : s.mode == Lock.WAITING ? "ביקשת פתיחה. נשארו " + m / 60 + " שעות ו-" + m % 60 + " דקות" : "השומר לא נעול. אפשר לכבות, להסיר או לעדכן אותו.");
             plainAsk.setText(s.mode == Lock.LOCKED ? "בקשת פתיחה" : "כיבוי או הסרה");
             plainAsk.setVisibility(s.mode == Lock.WAITING ? View.GONE : View.VISIBLE);
             h.postDelayed(this, 1000);
@@ -64,9 +61,11 @@ public class MainActivity extends Activity {
     }
     private void tellService() { GuardService g = GuardService.live; if (g != null) g.relock(); }
     @Override protected void onResume() { super.onResume(); front = true; }
-    @Override protected void onPause() { super.onPause(); front = false; if (web != null) web.evaluateJavascript("window.closeTest&&closeTest()", null); Store.testOpen = false; }
+    @Override protected void onPause() { super.onPause(); front = false; if (web != null) web.evaluateJavascript("window.shut&&shut()", null); }
     @Override public void onBackPressed() {
-        if (Store.testOpen && web != null) web.evaluateJavascript("closeTest()", null); else super.onBackPressed();
+        if (web == null || !drawn) { super.onBackPressed(); return; }
+        // An open question closes first; otherwise leave.
+        web.evaluateJavascript("shut()", new android.webkit.ValueCallback<String>() { public void onReceiveValue(String was) { if (!"true".equals(was)) finish(); } });
     }
     @Override protected void onDestroy() { h.removeCallbacksAndMessages(null); if (web != null) web.destroy(); super.onDestroy(); }
 
@@ -79,30 +78,20 @@ public class MainActivity extends Activity {
             JSONObject o = new JSONObject();
             try {
                 Context c = MainActivity.this;
-                long left = Store.diagUntil - SystemClock.elapsedRealtime();
-                JSONArray a = new JSONArray(), near = new JSONArray(), scr = new JSONArray();
-                synchronized (Store.diag) { for (String s : Store.screens) scr.put(s); for (String s : Store.diag) { a.put(s); if (Labels.related(s)) near.put(s); } }
                 Lock l = Store.lock(c, front ? Store.SEE : 0);
-                o.put("sdk", android.os.Build.VERSION.SDK_INT).put("screens", scr).put("shot", Store.shot).put("why", Store.why).put("looks", Store.looks).put("sealed", Store.sealed).put("sealedB", Store.sealedBrowser).put("near", near).put("saw", Store.sawClaude).put("nodes", Store.nodes).put("win", Store.windows);
+                o.put("sdk", android.os.Build.VERSION.SDK_INT).put("version", getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
                 o.put("lock", l.mode).put("full", l.full).put("passed", l.passed).put("wait", (l.left + 999) / 1000);
-                o.put("on", Store.serviceOn).put("today", Store.today(c)).put("total", Store.total(c)).put("last", Store.last(c))
-                 .put("dark", dark()).put("covered", Store.testCovered).put("left", Math.max(0, left / 1000)).put("diag", a);
-            } catch (JSONException ignored) {}
+                o.put("on", Store.serviceOn).put("today", Store.today(c)).put("total", Store.total(c)).put("last", Store.last(c)).put("dark", dark());
+                o.put("awake", ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName()));
+                o.put("shot", Store.shot).put("why", Store.why).put("sealed", Store.sealed).put("sealedB", Store.sealedBrowser).put("saw", Store.sawClaude).put("nodes", Store.nodes);
+            } catch (Exception ignored) {}
             return o.toString();
         }
-        @JavascriptInterface public void lock() { Store.lock(MainActivity.this, Store.LOCK); tell(); }
-        @JavascriptInterface public void ask() { Store.lock(MainActivity.this, Store.ASK); tell(); }
-        private void tell() { tellService(); }
+        @JavascriptInterface public void lock(boolean day) { Store.lock(MainActivity.this, day ? Store.DAY : Store.TRIAL); tellService(); }
+        @JavascriptInterface public void ask() { Store.lock(MainActivity.this, Store.ASK); tellService(); }
+        @JavascriptInterface public void awake() { open(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public void access() { open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         @JavascriptInterface public void info() { open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); }
-        @JavascriptInterface public void test(boolean on) { Store.testCovered = false; Store.testOpen = on; GuardService g = GuardService.live; if (on && g != null) g.look(); }
-        @JavascriptInterface public void diag() {
-            synchronized (Store.diag) { Store.diag.clear(); Store.screens.clear(); }
-            Store.looks = Store.sealed = Store.sealedBrowser = 0;
-            Store.diagUntil = SystemClock.elapsedRealtime() + 300000;
-            Intent i = getPackageManager().getLaunchIntentForPackage("com.anthropic.claude");
-            if (i != null) open(i);
-        }
         @JavascriptInterface public void copy(final String t) {
             runOnUiThread(new Runnable() { public void run() {
                 ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("shomer", t));
