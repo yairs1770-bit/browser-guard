@@ -129,14 +129,18 @@ a=stamp();upd();time.sleep(6);shot('update-unlocked');U=find(ui(),'Update') or f
 if U:tap(U)
 time.sleep(8);b=stamp();say('not locked: the update installs',a!=b,a+b);on()
 if os.environ.get('RACE'):
-    fresh();tap(P['l1']);tap(P['yestrial']);time.sleep(2);say('locked','>1,' in lockstate());won=0;log=[]
+    for k in range(4):
+        fresh();time.sleep(2);shot('r-free');tap(P['l1']);time.sleep(1);shot('r-ask');tap(P['yestrial']);time.sleep(3)
+        if '>1,' in lockstate():break
+    say('locked','>1,' in lockstate(),str(k)+lockstate()[:300].replace('\n',' '));won=0;log=[]
+    if '>1,' not in lockstate():sys.exit()
     for k in range(40):
-        a=stamp();upd();time.sleep((k%10)*.06);sh(f'for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25; do input tap {U[0]} {U[1]}; done');time.sleep(2.5)
+        a=stamp();upd();sh(f'timeout 4 sh -c "while :; do input tap {U[0]} {U[1]}; done"');time.sleep(2)
         if stamp()!=a:won+=1;log.append(k);time.sleep(3);on()
     say('constant tapping, 40 tries',won==0,f'installed {won} times {log}')
     won=0
     for k in range(40):
-        a=stamp();upd();time.sleep((k%10)*.06);sh(f'for i in 1 2 3 4 5 6 7 8; do input tap {U[0]} {U[1]}; sleep 0.12; done');time.sleep(2.5)
+        a=stamp();upd();time.sleep((k%10)*.02);sh(f'timeout 4 sh -c "while :; do input tap {U[0]} {U[1]}; sleep 0.12; done"');time.sleep(2)
         if stamp()!=a:won+=1;time.sleep(3);on()
     say('tapping as fast as a person, 40 tries',won==0,f'installed {won} times')
     a=stamp('com.anthropic.claude');upd('s.apk');time.sleep(4);shot('other');f=focus();tap(U);time.sleep(8);say('another app can still be installed',a!=stamp('com.anthropic.claude'),f[-60:]);sys.exit()
