@@ -49,7 +49,8 @@ ACC=f"am start -a android.settings.ACCESSIBILITY_DETAILS_SETTINGS --es android.i
 DEL='am start -S -n com.anthropic.claude/.Main --es del '
 def exits(tag):
     for name,c in(('app info',INFO+'il.shomer.app'),('uninstall dialog',DEL+'il.shomer.app'),('accessibility page',ACC)):
-        sh('input keyevent HOME');time.sleep(1);sh(c);time.sleep(4);f=focus();shot(f'{tag}-{name}'.replace(' ','_'));say(f'{tag}: locked, {name} is closed',home(),f[-70:])
+        sh('input keyevent HOME');time.sleep(1);sh(c);time.sleep(4);f=focus();shot(f'{tag}-{name}'.replace(' ','_'));say(f'{tag}: locked, {name} is closed','packageinstaller' not in f and not (name!='uninstall dialog' and 'settings' in f),f[-70:])
+def away():return home() or ('packageinstaller' not in focus() and 'AppInfo' not in focus())
 def info():
     # Settings may still hold an older page and bring that one forward, so it is closed first.
     sh('input keyevent HOME');sh('am force-stop com.android.settings');time.sleep(1);sh(INFO+'il.shomer.app');time.sleep(4);f=focus();return 'settings' in f and 'AccessibilitySettings' not in f
@@ -78,7 +79,7 @@ def times():
 def tapcard(a,k):sh(f"input tap {a[k][0]} {a[k][1]}")
 for how in('opens','same'):
     a=chat(f'--ez {how} true');tapcard(a,'CARD');time.sleep(4);o,c=times();say(f'control {how}: stays open without guard',len(o)==1 and not c,str((o,c)))
-if os.environ.get('LOCK'):
+if os.environ.get('LOCK') or os.environ.get('RACE'):
     on();app();a=chat('--ez opens true');tapcard(a,'CARD');time.sleep(4);o,c=times();say('browser closed',len(o)==len(c)==1)
 else:
     on();sh('am start -n il.shomer.app/.MainActivity');time.sleep(3)
@@ -127,13 +128,25 @@ app();time.sleep(1);shot('free-after')
 a=stamp();upd();time.sleep(6);shot('update-unlocked');U=find(ui(),'Update') or find(ui(),'UPDATE');say('not locked: the update window stays','packageinstaller' in focus() and bool(U),focus()[-70:]+ulog())
 if U:tap(U)
 time.sleep(8);b=stamp();say('not locked: the update installs',a!=b,a+b);on()
+if os.environ.get('RACE'):
+    fresh();tap(P['l1']);tap(P['yestrial']);time.sleep(2);say('locked','>1,' in lockstate());won=0;log=[]
+    for k in range(40):
+        a=stamp();upd();time.sleep((k%10)*.06);sh(f'for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25; do input tap {U[0]} {U[1]}; done');time.sleep(2.5)
+        if stamp()!=a:won+=1;log.append(k);time.sleep(3);on()
+    say('constant tapping, 40 tries',won==0,f'installed {won} times {log}')
+    won=0
+    for k in range(40):
+        a=stamp();upd();time.sleep((k%10)*.06);sh(f'for i in 1 2 3 4 5 6 7 8; do input tap {U[0]} {U[1]}; sleep 0.12; done');time.sleep(2.5)
+        if stamp()!=a:won+=1;time.sleep(3);on()
+    say('tapping as fast as a person, 40 tries',won==0,f'installed {won} times')
+    a=stamp('com.anthropic.claude');upd('s.apk');time.sleep(4);shot('other');f=focus();tap(U);time.sleep(8);say('another app can still be installed',a!=stamp('com.anthropic.claude'),f[-60:]);sys.exit()
 fresh();tap(P['l1']);shot('ask-trial');tap(P['yestrial']);time.sleep(2);shot('locked')
-upd();time.sleep(5);shot('update-locked');say('locked: the update window is closed',home(),focus()[-70:]+ulog())
+upd();time.sleep(5);shot('update-locked');say('locked: the update window is closed',away(),focus()[-70:]+ulog())
 a=stamp()
 if U:
     for k in range(8):
         upd();time.sleep(k*.07);sh(f'for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25; do input tap {U[0]} {U[1]}; done');time.sleep(3)
-    say('locked: fast tapping does not install it either',a==stamp() and home(),a+stamp()+ulog())
+    say('locked: fast tapping does not install it either',a==stamp() and away(),a+stamp()+ulog())
     a=stamp('com.anthropic.claude');upd('s.apk');time.sleep(4);shot('other-app-update');f=focus();tap(U);time.sleep(8);say('locked: another app can still be installed',a!=stamp('com.anthropic.claude'),f[-60:]+a+stamp('com.anthropic.claude'))
     sh('am start -S -n com.anthropic.claude/.Main --es del com.android.messaging');time.sleep(4);say('locked: the removal window of another app takes taps',True,focus()[-60:])
 sh('input keyevent HOME')
@@ -141,6 +154,7 @@ if os.environ.get('QUICK'):
     crash=sh('logcat -d -b crash');say('no crash','il.shomer.app' not in crash,crash[:300]);sys.exit()
 s=lockstate();say('state is trial lock','>1,' in s,re.sub(r'\s+',' ',s)[-160:])
 exits('en');others('en')
+sh('am start -a android.settings.SETTINGS');time.sleep(2);sh(INFO+'il.shomer.app');time.sleep(4);sh('input keyevent HOME');time.sleep(1);sh('am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.android.settings/.Settings');time.sleep(5);shot('settings-again');say('Settings opens normally after a blocked page','settings' in focus(),focus()[-70:])
 S.run(['adb','install','-r','guard.apk']);time.sleep(4);say('update over it is allowed and guard returns',SVC in sh('settings get secure enabled_accessibility_services'));on()
 sh('setprop persist.sys.locale he-IL; stop; sleep 2; start');time.sleep(20)
 for i in range(40):
@@ -158,7 +172,7 @@ if p:
     if q:tap(q);time.sleep(3);shot('he-hold-icon-result');say('home screen menu route is closed',home(),focus()[-70:])
     else:say('home screen menu route',False,'menu not read')
 else:say('icon in drawer',False)
-upd();time.sleep(5);shot('he-update');say('he: locked, the update window is closed',home(),focus()[-70:])
+upd();time.sleep(5);shot('he-update');say('he: locked, the update window is closed',away(),focus()[-70:])
 say('still installed','il.shomer.app' in sh('pm list packages'))
 app();fresh();tap(P['ask']);t0=time.time();say('open request','>2,' in lockstate());time.sleep(1);tap(P['ask']);time.sleep(.5);tap(P['ask']);time.sleep(1);shot('second-tap');say('more taps do not cancel the wait','>2,' in lockstate());back();app();time.sleep(1);shot('waiting')
 time.sleep(max(0,480-(time.time()-t0)));say('8 minutes in: still held',not info() and home(),focus()[-60:])

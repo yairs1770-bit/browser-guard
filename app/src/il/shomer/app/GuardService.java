@@ -162,7 +162,8 @@ public class GuardService extends AccessibilityService {
         long now = SystemClock.uptimeMillis();
         if (!holds) { ungate(); return; }
         if (now - lastExit < 300) return;
-        performGlobalAction(GLOBAL_ACTION_HOME);
+        // Back really closes the page. Going home would leave it waiting inside Settings or a file manager, which would then be thrown out each time it is opened.
+        performGlobalAction(now - lastExit > 1500 ? GLOBAL_ACTION_BACK : GLOBAL_ACTION_HOME);
         if (now - lastExit > 3000) android.widget.Toast.makeText(this, "השומר נעול. כדי לכבות, להסיר או לעדכן אותו, בקש פתיחה באפליקציה.", android.widget.Toast.LENGTH_LONG).show();
         lastExit = now;
         queue(POLL);
@@ -199,11 +200,16 @@ public class GuardService extends AccessibilityService {
                 there = true;
                 List<String> t = new ArrayList<String>();
                 seen = buttons = 0; texts(r, t);
-                if (Exits.blocks(r.getPackageName().toString(), t, seen)) { exits(r); h.postDelayed(ungate, 900); return; }
+                if (Exits.blocks(r.getPackageName().toString(), t, seen)) {
+                    // Back only counts once the window is the one in front.
+                    if (w.isActive() || SystemClock.uptimeMillis() - gateAt > 800) exits(r);
+                    if (gate != null) h.postDelayed(judge, 60);
+                    return;
+                }
                 // A question with its two buttons, about another app: not ours to touch.
                 if (buttons >= 2) { cleared = w.getId(); ungate(); return; }
             }
-            if (!there && SystemClock.uptimeMillis() - gateAt > 600) { ungate(); return; }
+            if (!there && SystemClock.uptimeMillis() - Math.max(gateAt, lastExit) > 400) { ungate(); return; }
         } catch (RuntimeException ignored) { /* the window changed while it was read */ }
         if (SystemClock.uptimeMillis() - gateAt > 3000) ungate(); else h.postDelayed(judge, 40);
     }
