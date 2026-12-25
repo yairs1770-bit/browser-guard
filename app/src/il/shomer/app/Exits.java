@@ -14,6 +14,16 @@ final class Exits {
     /** Installing over it is held back too: a version built without the lock would otherwise be a way round the wait. */
     static boolean installer(String pkg) { return pkg.contains("packageinstaller"); }
     static boolean launcher(String p) { return p.endsWith(".launcher") || p.contains("launcher3") || p.contains("nexuslauncher"); }
+    /** A tapped item that opens a page about this app, or that starts a removal. */
+    static boolean leads(List<CharSequence> texts, CharSequence label) {
+        StringBuilder b = new StringBuilder();
+        if (label != null) b.append(label).append(' ');
+        for (CharSequence t : texts) if (t != null) b.append(t).append(' ');
+        String s = b.toString().toLowerCase(Locale.ROOT);
+        if (s.contains(NAME)) return true;
+        for (String d : new String[]{"הסר", "הסרה", "הסרת", "להסיר", "uninstall", "remove"}) if (word(s, d)) return true;
+        return false;
+    }
     static boolean blocks(String pkg, List<String> texts, int nodes) {
         boolean set = settings(pkg);
         if (!set && !launcher(pkg)) return false;

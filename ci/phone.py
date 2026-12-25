@@ -66,6 +66,8 @@ sh('appops set com.anthropic.claude REQUEST_INSTALL_PACKAGES allow');S.run(['adb
 def upd(f='g.apk'):sh('appops set com.anthropic.claude REQUEST_INSTALL_PACKAGES allow');sh('input keyevent HOME');time.sleep(1);sh('logcat -c');sh('am start -S -n com.anthropic.claude/.Upd --es f '+f)
 def stamp(p='il.shomer.app'):return ''.join(re.findall(r'lastUpdateTime=.*',sh('dumpsys package '+p))[:1])
 S.run(['adb','push','standin.apk','/data/local/tmp/s.apk']);sh('cat /data/local/tmp/s.apk > /data/data/com.anthropic.claude/files/s.apk; chmod 666 /data/data/com.anthropic.claude/files/s.apk')
+S.run(['adb','push','later.apk','/data/local/tmp/l.apk']);sh('cat /data/local/tmp/l.apk > /data/data/com.anthropic.claude/files/l.apk; chmod 666 /data/data/com.anthropic.claude/files/l.apk')
+o=S.run(['adb','install','-r','later.apk'],capture_output=True,text=True);say('a later version signed with the old key is refused by the phone','Success' not in o.stdout,(o.stdout+o.stderr)[-150:].replace('\n',' '))
 def ulog():return ' '.join(re.findall(r'UPD .*',sh('logcat -d -s STANDIN')))[:120]
 sh('settings put global window_animation_scale 0')
 app();shot('off')
@@ -128,29 +130,43 @@ app();time.sleep(1);shot('free-after')
 a=stamp();upd();time.sleep(6);shot('update-unlocked');U=find(ui(),'Update') or find(ui(),'UPDATE');say('not locked: the update window stays','packageinstaller' in focus() and bool(U),focus()[-70:]+ulog())
 if U:tap(U)
 time.sleep(8);b=stamp();say('not locked: the update installs',a!=b,a+b);on()
-if os.environ.get('RACE'):
+def lockit():
     for k in range(4):
-        fresh();time.sleep(2);shot('r-free');tap(P['l1']);time.sleep(1);shot('r-ask');tap(P['yestrial']);time.sleep(3)
-        if '>1,' in lockstate():break
-    say('locked','>1,' in lockstate(),str(k)+lockstate()[:300].replace('\n',' '));won=0;log=[]
-    if '>1,' not in lockstate():sys.exit()
-    for k in range(40):
-        a=stamp();upd();sh(f'timeout 4 sh -c "while :; do input tap {U[0]} {U[1]}; done"');time.sleep(2)
-        if stamp()!=a:won+=1;log.append(k);time.sleep(3);on()
-    say('constant tapping, 40 tries',won==0,f'installed {won} times {log}')
-    won=0
-    for k in range(40):
-        a=stamp();upd();time.sleep((k%10)*.02);sh(f'timeout 4 sh -c "while :; do input tap {U[0]} {U[1]}; sleep 0.12; done"');time.sleep(2)
-        if stamp()!=a:won+=1;time.sleep(3);on()
-    say('tapping as fast as a person, 40 tries',won==0,f'installed {won} times')
-    a=stamp('com.anthropic.claude');upd('s.apk');time.sleep(4);shot('other');f=focus();tap(U);time.sleep(8);say('another app can still be installed',a!=stamp('com.anthropic.claude'),f[-60:]);sys.exit()
+        fresh();time.sleep(2);tap(P['l1']);time.sleep(1);tap(P['yestrial']);time.sleep(3)
+        if '>1,' in lockstate():return True
+def spam(*p):
+    c='; '.join(f'input tap {a} {b}' for a,b in p);sh(f'timeout 5 sh -c "while :; do {c}; done"');time.sleep(2)
+def installed():return 'il.shomer.app' in sh('pm list packages il.shomer.app')
+if os.environ.get('RACE'):
+    sh('input keyevent HOME');time.sleep(1);sh(INFO+'il.shomer.app');time.sleep(4);x=ui();shot('r-info');B=find(x,'Uninstall');sh('input keyevent HOME');time.sleep(1);sh(DEL+'il.shomer.app');time.sleep(4);x=ui();shot('r-del');K=find(x,'OK') or find(x,'Uninstall');back();say('positions known',bool(B and K),str((B,K)))
+    say('locked',bool(lockit()))
+    for name,go,pts in(('later version, old key',lambda:upd('l.apk'),(U,)),('app info, uninstall, OK',lambda:(sh('input keyevent HOME'),sh('am force-stop com.android.settings'),sh(INFO+'il.shomer.app')),(B,K)),('removal window from another app',lambda:(sh('input keyevent HOME'),sh(DEL+'il.shomer.app')),(K,))):
+        lost=0
+        for k in range(20):
+            a=stamp();go();spam(*pts)
+            if not installed() or stamp()!=a:
+                lost+=1;S.run(['adb','install','-r','-g','guard.apk']);on();lockit()
+        say('blind tapping, 20 tries: '+name,lost==0,f'got through {lost}')
+    # From the app list, by hand: the tap on the row is the early sign.
+    lost=0
+    for k in range(10):
+        sh('input keyevent HOME');sh('am force-stop com.android.settings');sh('am start -a android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS');time.sleep(3)
+        for m in range(4):
+            q=find(ui(),'שומר הדפדפן')
+            if q:break
+            sh('input swipe 540 1800 540 600 300');time.sleep(1)
+        if not q:say('row found',False);break
+        sh(f'input tap {q[0]} {q[1]}');spam(B,K)
+        if not installed():lost+=1;S.run(['adb','install','-r','-g','guard.apk']);on();lockit()
+    shot('r-list');say('blind tapping, 10 tries: from the app list',lost==0,f'got through {lost}')
+    a=stamp('com.anthropic.claude');upd('s.apk');time.sleep(4);f=focus();tap(U);time.sleep(8);say('another app can still be installed',a!=stamp('com.anthropic.claude'),f[-60:])
+    sh('input keyevent HOME');sh('am start -a android.settings.SETTINGS');time.sleep(4);say('Settings still opens','settings' in focus());sys.exit()
 fresh();tap(P['l1']);shot('ask-trial');tap(P['yestrial']);time.sleep(2);shot('locked')
 upd();time.sleep(5);shot('update-locked');say('locked: the update window is closed',away(),focus()[-70:]+ulog())
 a=stamp()
 if U:
-    for k in range(8):
-        upd();time.sleep(k*.07);sh(f'for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25; do input tap {U[0]} {U[1]}; done');time.sleep(3)
-    say('locked: fast tapping does not install it either',a==stamp() and away(),a+stamp()+ulog())
+    for k in range(5):upd('l.apk');spam(U)
+    say('locked: fast tapping does not install a later version',a==stamp() and away(),a+stamp()+ulog())
     a=stamp('com.anthropic.claude');upd('s.apk');time.sleep(4);shot('other-app-update');f=focus();tap(U);time.sleep(8);say('locked: another app can still be installed',a!=stamp('com.anthropic.claude'),f[-60:]+a+stamp('com.anthropic.claude'))
     sh('am start -S -n com.anthropic.claude/.Main --es del com.android.messaging');time.sleep(4);say('locked: the removal window of another app takes taps',True,focus()[-60:])
 sh('input keyevent HOME')
