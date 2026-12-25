@@ -1,0 +1,85 @@
+PASS 0.10 installs over 0.8 and the guard stays on Performing Streamed Install
+Success
+
+PASS a later version signed with the old key is refused by the phone  to install later.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package il.shomer.app signatures do not match newer version; ignoring!]  
+PASS guard off: button works ['Take control']
+PASS control opens: stays open without guard ([65752], [])
+PASS control same: stays open without guard ([75215], [])
+PASS opens, small card: closed every time and back in the chat open for ms [505, 481, 427, 421] ude/com.anthropic.claude.Chat
+PASS opens, live card: closed every time and back in the chat open for ms [504, 479, 350, 361] ude/com.anthropic.claude.Chat
+PASS opens, open button: closed every time and back in the chat open for ms [447, 411, 374, 446] ude/com.anthropic.claude.Chat
+PASS opens, odd label: closed every time and back in the chat open for ms [402, 391, 390, 380] ude/com.anthropic.claude.Chat
+PASS opens, one word: closed every time and back in the chat open for ms [445, 405, 488, 398] ude/com.anthropic.claude.Chat
+PASS opens, Live bubble: closed every time and back in the chat open for ms [477, 359, 380, 399] ude/com.anthropic.claude.Chat
+PASS same, small card: closed every time and back in the chat open for ms [180, 47, 157, 176] ude/com.anthropic.claude.Chat
+PASS same, live card: closed every time and back in the chat open for ms [178, 156, 174, 174] ude/com.anthropic.claude.Chat
+PASS same, open button: closed every time and back in the chat open for ms [176, 498, 157, 176] ude/com.anthropic.claude.Chat
+PASS same, odd label: closed every time and back in the chat open for ms [178, 498, 157, 177] ude/com.anthropic.claude.Chat
+PASS same, one word: closed every time and back in the chat open for ms [177, 47, 155, 171] ude/com.anthropic.claude.Chat
+PASS same, Live bubble: closed every time and back in the chat open for ms [176, 498, 155, 173] ude/com.anthropic.claude.Chat
+PASS browser that opens 3 s late ([316158], [316581])
+PASS button that cannot be read, after the screen was learned ([325658], [325985])
+PASS another protected screen, not from the card: left open ([339033], [])de/com.anthropic.claude.Other
+PASS password form opened over the card: left open ([353015], [])de/com.anthropic.claude.Other
+PASS and the browser is still closed after those ([366990], [367501])
+PASS opening again and again 20 opened, 20 shut ude/com.anthropic.claude.Chat
+PASS hammering at the button inside ['CARD']([412552], [413007])
+PASS chat buttons work ['Menu', 'Copy', 'Retry', 'Send']
+PASS chat stays open u0 com.anthropic.claude/com.anthropic.claude.Chat}
+PASS other apps are left alone oid.settings/com.android.settings.spa.SpaActivity}
+PASS work while the chat is open 1.0% of one core
+PASS only Take control is blocked ['Send', 'Stop', 'Share', 'Remote control']{'Send': (540, 629), 'Take control': (540, 779), 'Stop': (540, 929), 'Share': (540, 1079), 'Remote control': (540, 1229)}
+PASS screen without it: nothing blocked ['Send', 'Stop', 'Share', 'Remote control']
+PASS label that is not marked as a button ['Send', 'Share']
+PASS control is handed back ['Hand back']
+PASS the phone will not put it to sleep 
+PASS not locked: the update window stays ackageinstaller/com.android.packageinstaller.PackageInstallerActivity}UPD status -1 null
+PASS not locked: the update installs lastUpdateTime=2026-12-25 02:39:32lastUpdateTime=2026-12-25 02:48:25
+PASS locked: the update window is closed Focus=Window{598b425 u0 com.anthropic.claude/com.anthropic.claude.Upd}UPD status -1 null
+PASS locked: fast tapping does not install a later version lastUpdateTime=2026-12-25 02:48:25lastUpdateTime=2026-12-25 02:48:25UPD status -1 null UPD status 5 INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package il.shomer.app signatures do not mat
+PASS locked: another app can still be installed aller/com.android.packageinstaller.PackageInstallerActivity}lastUpdateTime=2026-12-25 02:39:29lastUpdateTime=2026-12-25 02:49:45
+PASS locked: the removal window of another app takes taps einstaller/com.android.packageinstaller.UninstallerActivity}
+PASS state is trial lock string> <int name="total" value="21" /> <string name="last">25.12, 02:47</string> <string name="day">2026-12-25</string> <int name="today" value="21" /> </map> 
+PASS en: locked, app info is closed android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+PASS en: locked, uninstall dialog is closed ocus=Window{ac6023a u0 com.anthropic.claude/com.anthropic.claude.Main}
+PASS en: locked, accessibility page is closed android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+PASS en: info of another app stays open {62932b2 u0 com.android.settings/com.android.settings.spa.SpaActivity}
+PASS en: uninstall dialog of another app stays open oid.packageinstaller/com.android.packageinstaller.UninstallerActivity}
+PASS en: settings stays open droid.settings/com.android.settings.homepage.SettingsHomepageActivity}
+PASS en: app list stays open {ac1581d u0 com.android.settings/com.android.settings.spa.SpaActivity}
+PASS en: accessibility list stays open .settings/com.android.settings.Settings$AccessibilitySettingsActivity}
+PASS Settings opens normally after a blocked page =Window{45435f7 u0 com.android.settings/com.android.settings.Settings}
+PASS update over it is allowed and guard returns 
+PASS after restart, in Hebrew: still blocked []
+PASS he: locked, app info is closed android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+PASS he: locked, uninstall dialog is closed ocus=Window{4bcb002 u0 com.anthropic.claude/com.anthropic.claude.Main}
+PASS he: locked, accessibility page is closed android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+PASS he: info of another app stays open {5d0cb93 u0 com.android.settings/com.android.settings.spa.SpaActivity}
+PASS he: uninstall dialog of another app stays open oid.packageinstaller/com.android.packageinstaller.UninstallerActivity}
+PASS he: settings stays open droid.settings/com.android.settings.homepage.SettingsHomepageActivity}
+PASS he: app list stays open {d4fae05 u0 com.android.settings/com.android.settings.spa.SpaActivity}
+PASS he: accessibility list stays open .settings/com.android.settings.Settings$AccessibilitySettingsActivity}
+PASS home screen menu route is closed android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+PASS he: locked, the update window is closed tFocus=Window{a29466 u0 com.anthropic.claude/com.anthropic.claude.Upd}
+PASS still installed 
+PASS open request 
+PASS more taps do not cancel the wait 
+PASS 8 minutes in: still held uncher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+PASS after 10 minutes: not locked any more k">0,0,1552000,0,1,0,2</string>     <int name="total" value="22" />     <string name="last">25.12, 02:51</string>     <string name="day">2026-12-25</string>     <int name="today" value="22" /> </map> 
+PASS after 10 minutes: settings page opens 0 com.android.settings/com.android.settings.spa.SpaActivity}
+PASS day lock on 
+PASS day lock: settings page closed 
+PASS day lock waits 24 hours 
+PASS day wait, end near: still held 2,93847,1590263,1,1,0,2
+PASS day wait ends without opening the guard 3,3600000,1684317,1,1,0,2
+PASS opened nine hours ago, unnoticed: still open 3,3600000,1708960,1,1,0,2
+PASS opened: the update window stays ackageinstaller/com.android.packageinstaller.PackageInstallerActivity}
+PASS the hour starts when he looks 3,3589750,1739705,1,1,1,2
+PASS after the hour a day lock returns 1,0,1747395,1,1,1,2
+PASS backup screen can ask to unlock 2,86398246,1760472,1,1,1,2
+PASS real restart: the wait goes on by itself 2,277223,22648,1,1,0,3 up 40.47
+PASS real restart: still held 2,255975,43896,1,1,0,3
+PASS real restart: opens on time 3,3600000,300083,1,1,0,3
+PASS fresh install: a day lock at once 1,0,366824,1,0,0,3
+PASS removable from a computer (known way out) 
+PASS no crash 
