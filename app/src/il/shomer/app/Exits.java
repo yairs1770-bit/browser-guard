@@ -12,7 +12,7 @@ final class Exits {
             || p.contains("permissioncontroller") || p.equals("com.android.vending");
     }
     /** Installing over it is held back too: a version built without the lock would otherwise be a way round the wait. */
-    private static boolean p(String pkg) { return pkg.contains("packageinstaller"); }
+    static boolean installer(String pkg) { return pkg.contains("packageinstaller"); }
     static boolean launcher(String p) { return p.endsWith(".launcher") || p.contains("launcher3") || p.contains("nexuslauncher"); }
     static boolean blocks(String pkg, List<String> texts, int nodes) {
         boolean set = settings(pkg);
@@ -22,7 +22,7 @@ final class Exits {
         for (String t : texts) {
             String s = t.toLowerCase(Locale.ROOT);
             if (s.contains(MARK)) return true;
-            if (s.contains(NAME)) { if (p(pkg)) return true; name = true; }
+            if (s.contains(NAME)) { if (installer(pkg)) return true; name = true; }
             if (s.length() < 160) for (String d : DANGER) if (word(s, d)) { danger = true; break; }
         }
         return name && danger;

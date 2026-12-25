@@ -22,12 +22,12 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         boolean d = dark();
-        getWindow().setStatusBarColor(d ? 0xFF1B2A41 : 0xFFD3E3FD);
-        getWindow().setNavigationBarColor(d ? 0xFF111418 : 0xFF202124);
+        getWindow().setStatusBarColor(d ? 0xFF101317 : 0xFFFFFFFF);
+        getWindow().setNavigationBarColor(d ? 0xFF101317 : 0xFFFFFFFF);
         if (getIntent().getBooleanExtra("plain", false)) { plain(); return; }
         try { web = new WebView(this); } catch (RuntimeException e) { web = null; plain(); return; }
-        web.setBackgroundColor(d ? 0xFF111418 : 0xFFF8FAFD);
-        if (!d) web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        web.setBackgroundColor(d ? 0xFF101317 : 0xFFFFFFFF);
+        if (!d) web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10); // dark icons above and below
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setTextZoom(100);
         web.addJavascriptInterface(new Bridge(), "App");
@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
         int d = Math.round(24 * getResources().getDisplayMetrics().density);
         boolean k = dark();
         android.widget.LinearLayout l = new android.widget.LinearLayout(this);
-        l.setOrientation(android.widget.LinearLayout.VERTICAL); l.setGravity(android.view.Gravity.CENTER); l.setPadding(d, d, d, d); l.setBackgroundColor(k ? 0xFF111418 : 0xFFF8FAFD);
+        l.setOrientation(android.widget.LinearLayout.VERTICAL); l.setGravity(android.view.Gravity.CENTER); l.setPadding(d, d, d, d); l.setBackgroundColor(k ? 0xFF101317 : 0xFFFFFFFF);
         plain = new android.widget.TextView(this); plain.setTextSize(22); plain.setGravity(android.view.Gravity.CENTER); plain.setTextColor(k ? 0xFFE6E8EB : 0xFF0B3D91); plain.setPadding(0, 0, 0, d);
         plainAsk = new android.widget.Button(this); plainAsk.setTextSize(20); plainAsk.setTextColor(0xFFFFFFFF); plainAsk.setPadding(d, d / 2, d, d / 2);
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(); g.setColor(0xFF1A73E8); g.setCornerRadius(d * 2); plainAsk.setBackground(g);

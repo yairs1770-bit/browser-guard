@@ -65,7 +65,7 @@ public class GuardService extends AccessibilityService {
     @Override public void onInterrupt() {}
     @Override public boolean onUnbind(android.content.Intent i) { stop(); return super.onUnbind(i); }
     @Override public void onDestroy() { stop(); super.onDestroy(); }
-    private void stop() { Store.serviceOn = false; live = null; h.removeCallbacksAndMessages(null); trim(0); }
+    private void stop() { Store.serviceOn = false; live = null; h.removeCallbacksAndMessages(null); ungate(); trim(0); }
 
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         if (e == null) return;
@@ -83,6 +83,7 @@ public class GuardService extends AccessibilityService {
         boolean windows = e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED
                 || e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
         CharSequence p = e.getPackageName();
+        if (holds && p != null && Exits.installer(p.toString()) && (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getWindowId() != cleared)) gate();
         if (windows || !covers.isEmpty() || ours(p) || (holds && p != null && (Exits.settings(p.toString()) || Exits.launcher(p.toString()))))
             queue(Math.max(0, GAP - (SystemClock.uptimeMillis() - lastScan)));
     }
@@ -159,14 +160,56 @@ public class GuardService extends AccessibilityService {
         if (!Exits.blocks(p, t, seen)) return;
         holds = Store.lock(this, 0).holds(); // the wait may have just ended
         long now = SystemClock.uptimeMillis();
-        if (!holds || now - lastExit < 300) return;
+        if (!holds) { ungate(); return; }
+        if (now - lastExit < 300) return;
         performGlobalAction(GLOBAL_ACTION_HOME);
         if (now - lastExit > 3000) android.widget.Toast.makeText(this, "השומר נעול. כדי לכבות, להסיר או לעדכן אותו, בקש פתיחה באפליקציה.", android.widget.Toast.LENGTH_LONG).show();
         lastExit = now;
         queue(POLL);
     }
+    private View gate;
+    private long gateAt;
+    private int cleared = -1, buttons;
+    private final Runnable judge = new Runnable() { public void run() { judge(); } };
+    private final Runnable ungate = new Runnable() { public void run() { ungate(); } };
+    /** While locked, an install or removal window takes no taps until it is known which app it is about. Quick blind taps would otherwise win the race. */
+    private void gate() {
+        if (gate == null) {
+            View v = new View(this);
+            v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            v.setOnTouchListener(new View.OnTouchListener() { public boolean onTouch(View x, android.view.MotionEvent e) { return true; } });
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+            try { wm.addView(v, lp); gate = v; gateAt = SystemClock.uptimeMillis(); } catch (RuntimeException ignored) {}
+        }
+        h.removeCallbacks(ungate); judge();
+    }
+    private void ungate() {
+        h.removeCallbacks(judge); h.removeCallbacks(ungate);
+        if (gate != null) try { wm.removeViewImmediate(gate); } catch (RuntimeException ignored) {}
+        gate = null;
+    }
+    private void judge() {
+        h.removeCallbacks(judge);
+        try {
+            boolean there = false;
+            for (AccessibilityWindowInfo w : getWindows()) {
+                AccessibilityNodeInfo r = w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION ? w.getRoot() : null;
+                if (r == null || r.getPackageName() == null || !Exits.installer(r.getPackageName().toString())) continue;
+                there = true;
+                List<String> t = new ArrayList<String>();
+                seen = buttons = 0; texts(r, t);
+                if (Exits.blocks(r.getPackageName().toString(), t, seen)) { exits(r); h.postDelayed(ungate, 900); return; }
+                // A question with its two buttons, about another app: not ours to touch.
+                if (buttons >= 2) { cleared = w.getId(); ungate(); return; }
+            }
+            if (!there && SystemClock.uptimeMillis() - gateAt > 600) { ungate(); return; }
+        } catch (RuntimeException ignored) { /* the window changed while it was read */ }
+        if (SystemClock.uptimeMillis() - gateAt > 3000) ungate(); else h.postDelayed(judge, 40);
+    }
     private void texts(AccessibilityNodeInfo n, List<String> t) {
         if (n == null || ++seen > MAX_NODES) return;
+        if (n.isClickable()) buttons++;
         if (n.getText() != null) t.add(n.getText().toString());
         if (n.getContentDescription() != null) t.add(n.getContentDescription().toString());
         for (int i = 0, c = n.getChildCount(); i < c; i++) texts(n.getChild(i), t);
